@@ -57,9 +57,10 @@ def install(app, settings, templates):
 
     @app.middleware("http")
     async def local_operator(request, call_next):
-        if request.url.path != "/payments" and not request.url.path.startswith(
-            "/api/payments"
-        ):
+        if request.url.path not in (
+            "/payments",
+            "/integrity",
+        ) and not request.url.path.startswith(("/api/payments", "/api/integrity")):
             return await call_next(request)
         try:
             local = request.client and ip_address(request.client.host).is_loopback
@@ -176,3 +177,6 @@ def install(app, settings, templates):
         return {"active": False}
 
     app.include_router(router)
+    from ledgerpilot.web.integrity import install_integrity
+
+    install_integrity(app, settings, gateway, templates)

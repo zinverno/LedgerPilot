@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Платежи и сверка · LedgerPilot</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/integrity.css">
+  <script defer src="/static/theme.js"></script>
+  <script defer src="/static/integrity.js"></script>
+</head>
+<body>
+{% set states = {'active':'Активные', 'open':'Открыто', 'awaiting':'У оператора', 'rejected':'Отклонено', 'manual_review':'Ручная проверка', 'closed':'Закрыто', '':'Все'} %}
+{% set decisions = {'draft':'Черновик', 'pending':'Ожидает подтверждения', 'approved':'Подтверждено', 'rejected':'Отклонено', 'stale':'Устарело', 'review_requested':'Передано оператору', 'executed':'Исполнено'} %}
+<nav aria-label="Навигация">
+  <a class="brand" href="/">LP</a>
+  <a href="/payments">Платежи</a>
+  <a href="/integrity" aria-current="page">Сверка</a>
+  <a href="#runs">Журнал</a>
+</nav>
+<main>
+  <header><strong>LedgerPilot</strong><button id="theme" hidden>Тёмная тема</button></header>
+  <h1>Платежи и сверка</h1>
+  <p class="subtitle">Расхождения, доказательства и решения оператора</p>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div class="columns">
+    <section>
+      <div class="section-title">
+        <h2>Очередь расследований</h2>
+        <button data-url="scan">Проверить заказы</button>
+      </div>
+      <form>
+        <label>Тип
+          <select name="kind">
+            <option value="">Все типы</option>
+            {% for key, label in labels.items() %}
+            <option value="{{ key }}" {% if kind == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Серьёзность
+          <select name="severity">
+            {% for key, label in [('','Любая'),('high','Высокая'),('medium','Средняя')] %}
+            <option value="{{ key }}" {% if severity == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Состояние
+          <select name="state">
+            {% for key, label in states.items() %}
+            <option value="{{ key }}" {% if state == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button>Применить</button>
+      </form>
+      {% for q in queue %}
+      <a class="case-row {% if c and c.id == q.id %}selected{% endif %}"
+         href="?selected={{ q.id }}&amp;kind={{ kind|urlencode }}&amp;severity={{ severity|urlencode }}&amp;state={{ state|urlencode }}">
+        <span aria-hidden="true" class="signal {{ 'closed' if q.status == 'closed' else q.severity }}"></span>
+        <span>
+          <small>Дело {{ q.id }} · {{ states[q.status] }} · {{ 'Подтверждено' if q.certainty == 'confirmed' else 'Подозрение' }}</small>
+          {{ labels[q.kind] }}
+        </span>
+        <b>{{ rub(q.impact) }} ₽</b>
+      </a>
+      {% else %}
+      <p>По выбранным фильтрам случаев нет.</p>
+      {% endfor %}
+      {% if facts %}
+      <h2>Сопоставление источников</h2>
+      <dl>
+        <div><dt>ЮKassa MCP</dt><dd>
+          {% for p in facts.payments %}
+            {{ p.status }} · {{ rub(p.amount) }} {{ p.currency }} · чек {{ p.receipt }}
+          {% else %}Нет платежей{% endfor %}
+        </dd></div>
+        <div><dt>{{ 'Синтетический заказ' if facts.order.source == 'synthetic_order' else 'Заказ' }}</dt><dd>{{ rub(facts.order.amount) }} ₽</dd></div>
+        <div><dt>Внутренний реестр</dt><dd>{{ rub(facts.ledger|sum(attribute='delta')) }} ₽</dd></div>
+      </dl>
+      {% endif %}
+    </section>
+    <aside {% if c %}data-case="{{ c.id }}"{% endif %}>
+      {% if c %}
+      <small>ДЕЛО {{ c.id }} · ЗАКАЗ {{ c.order_id }} · ВЕРСИЯ {{ c.revision }} · {{ states[c.status] }}</small>
+      <h2>{{ labels[c.kind] }}</h2>
+      <strong class="amount">{{ rub(c.impact) }} ₽</strong>
+      <p>{{ 'Повторная сверка подтвердила исправление' if c.status == 'closed' else ('Расхождение подтверждено' if c.certainty == 'confirmed' else 'Требуется проверка') }} · {{ 'Высокая' if c.severity == 'high' else 'Средняя' }} серьёзность</p>
+      <button data-url="cases/{{ c.id }}/verify">Повторная сверка</button>
+      {% if c.status == 'open' %}
+      <button data-url="cases/{{ c.id }}/run">Запустить AI Investigator</button>
+      {% endif %}
+      {% for a in actions %}
+      <section>
+        <h3>{{ {'post_credit':'Начислить внутренний лимит','post_refund_debit':'Отразить возврат','manual_review':'Передать на ручную проверку'}[a.kind] }}</h3>
+        {% if a.kind == 'post_credit' %}
+        <p>Агент сопоставил оплату и зарегистрированный чек с заказом. В проверенном реестре на момент предложения отсутствовала проводка на {{ rub(a.amount) }} ₽. Возвратов по оплате не обнаружено.</p>
+        {% elif a.kind == 'post_refund_debit' %}
+        <p>Агент сопоставил подтверждённый возврат с проводками по оплате. На момент предложения списание {{ rub(-a.amount) }} ₽ отсутствовало.</p>
+        {% else %}
+        <p>По доказательствам агент выбрал причину «{{ labels[c.kind] }}». Требуется решение оператора.</p>
+        {% endif %}
+        <p>{{ rub(a.amount) }} ₽ · {{ decisions[a.state] }} · Доказательства
+          {% for ref in a.citations %}<a href="#evidence-{{ ref }}">#{{ ref }}</a> {% endfor %}
+        </p>
+        {% if a.state == 'pending' %}
+        <button class="primary" data-url="actions/{{ a.id }}/decision" data-revision="{{ a.revision }}" data-seal="{{ a.digest }}" data-approve="true">Подтвердить</button>
+        <button data-url="actions/{{ a.id }}/decision" data-revision="{{ a.revision }}" data-seal="{{ a.digest }}" data-approve="false">Отклонить</button>
+        {% elif a.state == 'approved' %}
+        <button class="primary" data-url="actions/{{ a.id }}/execute">Исполнить и проверить</button>
+        {% endif %}
+      </section>
+      {% endfor %}
+      <h3>Доказательства и решения</h3>
+      {% for e in events %}
+      <details id="evidence-{{ e.id }}">
+        <summary>#{{ e.id }} · {{ e.source }}{% if e.source == 'tool_call' %} · {{ e.data.name }}{% endif %}</summary>
+        <pre>{{ e.data|tojson(indent=2) }}</pre>
+      </details>
+      {% endfor %}
+      {% else %}
+      <h2>Расследование</h2><p>Выберите случай в очереди.</p>
+      {% endif %}
+    </aside>
+  </div>
+  <section id="runs">
+    <h2>Журнал запусков агента</h2>
+    {% for r in runs %}
+    <p><a href="?selected={{ r.case_id }}&amp;state=">Дело {{ r.case_id }}</a>
+      · {{ r.started }} UTC · {{ r.model }} · {{ r.status }} · генерации {{ r.calls }}
+      · время REST {{ r.latency or 0 }} мс · токены {{ r.input or 0 }} / {{ r.output or 0 }}
+      · {{ '%.9f'|format(r.cost/1000000000) if r.cost is not none else '—' }} ₽
+      {% if r.unknown %}· стоимость уточняется для {{ r.unknown }} вызовов{% endif %}
+    </p>
+    {% else %}<p>Запусков пока нет.</p>{% endfor %}
+  </section>
+</main>
+</body>
+</html>

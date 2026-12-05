@@ -1,5 +1,7 @@
 """Авторитетные чтения MCP, затем одна транзакция локального реестра."""
 
+from contextlib import nullcontext
+
 from ledgerpilot.integrations.yookassa import pages
 from ledgerpilot.ledger.db import connection, transaction
 
@@ -83,9 +85,9 @@ def ledger(path, gateway, customer=None):
     return {"entries": rows, "balance_kopecks": sum(r["delta_kopecks"] for r in rows)}
 
 
-async def reconcile(path, gateway, key):
+async def reconcile(path, gateway, key, *, guard=None):
     try:
-        return await _reconcile(path, gateway, key)
+        return await _reconcile(path, gateway, key, guard)
     except ValueError:
         with transaction(path) as db:
             bound(db, gateway)
@@ -94,7 +96,7 @@ async def reconcile(path, gateway, key):
         raise
 
 
-async def _reconcile(path, gateway, key):
+async def _reconcile(path, gateway, key, guard):
     shop = gateway.shop
     with connection(path, readonly=True) as db:
         bound(db, gateway)
@@ -161,7 +163,10 @@ async def _reconcile(path, gateway, key):
             amount_of(r),
         )
 
-    with transaction(path) as db:
+    with (
+        transaction(path) as db,
+        guard(db, payment, refunds, pay_checks, checks) if guard else nullcontext(),
+    ):
         row = db.execute(
             "SELECT * FROM orders WHERE shop_id=? AND id=?", (shop, op["order_id"])
         ).fetchone()

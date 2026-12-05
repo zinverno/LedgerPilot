@@ -22,7 +22,7 @@ def config(path, secret=""):
 def test_web_starts_in_light_theme_and_health_checks_storage(tmp_path):
     path = tmp_path / "web.db"
     with TestClient(create_app(config(path))) as http:
-        assert http.get("/health").json() == {"status": "ok", "database": "ok", "schema_version": 2}
+        assert http.get("/health").json() == {"status": "ok", "database": "ok", "schema_version": 3}
         assert 'data-theme="light"' in http.get("/").text
         assert http.get("/static/app.css").status_code == 200
         assert http.get("/static/theme.js").status_code == 200

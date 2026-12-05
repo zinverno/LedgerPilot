@@ -12,3 +12,5 @@ class Settings(BaseSettings):
     routerai_mcp_token: SecretStr = SecretStr("")
     routerai_api_key: SecretStr = SecretStr("")
     ledgerpilot_shop_id: str = ""
+    ledgerpilot_lp03_approved: bool = False
+    ledgerpilot_investigator_budget_db: Path = Path.home() / ".local/share/ledgerpilot/lp03-budget.sqlite3"
