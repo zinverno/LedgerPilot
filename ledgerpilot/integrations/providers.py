@@ -28,7 +28,10 @@ def headers(secret: SecretStr) -> dict[str, str]:
 
 @asynccontextmanager
 async def _session(url: str, token: SecretStr):
-    async with httpx.AsyncClient(headers=headers(token), timeout=15, follow_redirects=False) as http:
+    # Повторяется только установка соединения для чтений RouterAI, до отправки запроса.
+    transport = httpx.AsyncHTTPTransport(retries=2) if url == ROUTERAI_MCP else None
+    async with httpx.AsyncClient(headers=headers(token), timeout=httpx.Timeout(20, connect=5),
+                                 follow_redirects=False, transport=transport) as http:
         async with streamable_http_client(url, http_client=http) as (read, write, _):
             async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=20)) as session:
                 await session.initialize()
@@ -94,3 +97,11 @@ async def check_routerai_rest(settings: Settings):
         if not isinstance(data, list) or not all(isinstance(m, dict) and m.get("id") for m in data):
             raise ValueError("Некорректный каталог моделей")
         return {"http": reply.status_code, "models": len(data)}
+
+
+def causes(exc):
+    if isinstance(exc, BaseExceptionGroup):
+        return sorted({cause for child in exc.exceptions for cause in causes(child)})
+    if isinstance(exc, httpx.HTTPStatusError):
+        return [f"HTTP {exc.response.status_code}"]
+    return [type(exc).__name__]

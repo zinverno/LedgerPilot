@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тестовые платежи · LedgerPilot</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script defer src="/static/theme.js"></script><script defer src="/static/payments.js"></script>
+</head>
+<body><main>
+  <div class="toolbar"><a href="/">LedgerPilot</a><button type="button" id="theme" hidden>Тёмная тема</button></div>
+  <h1>Тестовые платежи</h1>
+  <form id="order-form">
+    <label>Клиент <input name="customer" required pattern="[a-zA-Z0-9_-]{1,80}" value="test-buyer"></label>
+    <label>Сумма, ₽ <input name="rubles" inputmode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?" value="500.00"></label>
+    <button>Создать заказ</button>
+  </form>
+  <h2>Заказы</h2><div id="orders"></div>
+  <p id="result" role="status" aria-live="polite"></p>
+  <h2>Внутренний реестр</h2><p id="balance"></p><ul id="entries"></ul>
+</main></body></html>

@@ -11,3 +11,4 @@ class Settings(BaseSettings):
     yookassa_mcp_token: SecretStr = SecretStr("")
     routerai_mcp_token: SecretStr = SecretStr("")
     routerai_api_key: SecretStr = SecretStr("")
+    ledgerpilot_shop_id: str = ""

@@ -17,3 +17,9 @@ p { max-width: 32rem; margin-bottom: 2rem; }
 a, button { color: var(--accent); }
 button { padding: .5rem .75rem; font: inherit; background: transparent; border: 1px solid currentColor; border-radius: .5rem; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+form, #orders section { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; padding: 1rem 0; }
+form label { display: grid; gap: .25rem; }
+input { font: inherit; max-width: 13rem; padding: .4rem; }
+#orders section { border-bottom: 1px solid currentColor; align-items: center; }
+#orders h3 { margin: 0; }
+#orders small { overflow-wrap: anywhere; }

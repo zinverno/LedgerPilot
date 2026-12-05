@@ -170,5 +170,5 @@ def test_failed_migration_rolls_back(tmp_path, monkeypatch):
 def test_concurrent_first_open(tmp_path):
     path = tmp_path / "first.db"
     race(lambda _: migrate(path), range(4))
-    assert scalar(path, "PRAGMA user_version") == 1
+    assert scalar(path, "PRAGMA user_version") == 2
     assert scalar(path, "SELECT count(*) FROM shops") == 0

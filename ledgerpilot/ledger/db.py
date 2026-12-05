@@ -1,9 +1,10 @@
+import os
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
 MIGRATIONS = Path(__file__).with_name("migrations")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 @contextmanager
@@ -24,7 +25,8 @@ def transaction(path: Path):
 
 
 def migrate(path: Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.close(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600))
     with transaction(path) as db:
         current = db.execute("PRAGMA user_version").fetchone()[0]
         if current > SCHEMA_VERSION:

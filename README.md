@@ -2,6 +2,8 @@
 
 Локальная платформа финансового управления для цифрового бизнеса и AI-SaaS. LP-01 закладывает основу трёх направлений — Payment Integrity, AI Economics и Benchmark Engine. Проект участвует в треке № 2 «Интегратор» MCP-хакатона ЮKassa.
 
+Платёжная консоль LP-02 доступна по адресу `/payments`. [Проверка магазина, платёжный API, сверка и восстановление](docs/lp-02.md).
+
 ## Запуск
 
 Из корня репозитория, с Python 3.12+, SQLite 3.37+ и uv:
@@ -15,18 +17,19 @@ uv run --locked uvicorn ledgerpilot.web.app:create_app --factory --host 127.0.0.
 
 ## Подключения
 
-Приложение использует Python MCP SDK и Streamable HTTP. Настройки читаются из окружения процесса или локального `.env`; имена приведены в [.env.example](.env.example). Передавайте секреты из системной связки ключей или секрет-хранилища. Не передавайте их в аргументах CLI. `LEDGERPILOT_DB` задаёт путь базы.
+Приложение использует Python MCP SDK и Streamable HTTP. Настройки читаются из окружения процесса или локального `.env`, затем из системной связки ключей. Имена приведены в [.env.example](.env.example). Передавайте секреты из системной связки ключей или секрет-хранилища. Не передавайте их в аргументах CLI. `LEDGERPILOT_DB` задаёт путь базы.
 
-| Сервис | Учётные данные | Проверка LP-01 |
+| Сервис | Учётные данные | Доступ в приложении |
 |---|---|---|
 | ЮKassa MCP хакатона | `YOOKASSA_MCP_TOKEN` | Инициализация, все страницы `tools/list` и три чтения с `limit=1` |
-| RouterAI REST | Для публичного каталога ключ необязателен. Для авторизации используется `ROUTERAI_API_KEY` | Только `GET /api/v1/models` |
-| RouterAI MCP | `ROUTERAI_MCP_TOKEN` или обычный ключ `ROUTERAI_API_KEY` с доступом на чтение | Инициализация и все страницы `tools/list` |
+| RouterAI REST | Для публичного каталога ключ необязателен. Для авторизации используется `ROUTERAI_API_KEY` | `GET /api/v1/models` |
+| RouterAI MCP | `ROUTERAI_MCP_TOKEN` или обычный ключ `ROUTERAI_API_KEY` с доступом на чтение | Схемы, баланс, модели с тарифами и выписка с MCP-токеном |
 
 ```sh
 uv run --locked python -m ledgerpilot.integrations yookassa
 uv run --locked python -m ledgerpilot.integrations routerai-rest
 uv run --locked python -m ledgerpilot.integrations routerai-mcp
+uv run --locked python -m ledgerpilot.integrations routerai-account
 ```
 
 Для обновления снимка добавьте `--schemas docs/schemas/yookassa.json` или `--schemas docs/schemas/routerai.json` к соответствующей MCP-команде. Снимок записывается только после успешной проверки. Код возврата 0 означает успех. CLI выводит имена инструментов и агрегаты, ошибка даёт ненулевой код. В работающем FastAPI `GET /integrations/yookassa/status` делает те же реальные чтения и возвращает только статус и число инструментов. Публичный запуск и пользовательская авторизация находятся за рамками локального этапа.

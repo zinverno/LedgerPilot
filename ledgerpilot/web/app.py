@@ -10,14 +10,16 @@ from fastapi.templating import Jinja2Templates
 
 from ledgerpilot.integrations.providers import check_yookassa
 from ledgerpilot.config import Settings
+from ledgerpilot.integrations.keyring import application_settings
 from ledgerpilot.ledger.db import SCHEMA_VERSION, connection, migrate
+from ledgerpilot.web.payments import install
 
 ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=ROOT / "templates")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    settings = settings or Settings()
+    settings = settings or application_settings()
     path = settings.ledgerpilot_db
 
     @asynccontextmanager
@@ -55,4 +57,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def index(request: Request):
         return templates.TemplateResponse(request, "index.html")
 
+    install(app, settings, templates)
     return app

@@ -8,10 +8,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-import httpx
-
-from ledgerpilot.config import Settings
 from ledgerpilot.agent import inspect_provider
+from ledgerpilot.config import Settings
+from ledgerpilot.integrations.keyring import application_settings
+from ledgerpilot.integrations.providers import causes
 
 
 def save_catalog(path: Path, tools: list[dict], settings: Settings):
@@ -30,27 +30,22 @@ def save_catalog(path: Path, tools: list[dict], settings: Settings):
 
 
 async def probe(provider, schema_path):
-    settings = Settings()
+    settings = application_settings()
+    if provider == "routerai-account":
+        from .routerai import account
+        return await account(settings)
     result, catalog = await inspect_provider(provider, settings)
     if schema_path and catalog is not None:
         save_catalog(schema_path, catalog, settings)
     return result
 
 
-def causes(exc):
-    if isinstance(exc, BaseExceptionGroup):
-        return sorted({cause for child in exc.exceptions for cause in causes(child)})
-    if isinstance(exc, httpx.HTTPStatusError):
-        return [f"HTTP {exc.response.status_code}"]
-    return [type(exc).__name__]
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("provider", choices=("yookassa", "routerai-mcp", "routerai-rest"))
+    parser.add_argument("provider", choices=("yookassa", "routerai-mcp", "routerai-rest", "routerai-account"))
     parser.add_argument("--schemas", type=Path, help="Сохранить схемы из MCP tools/list")
     args = parser.parse_args()
-    if args.schemas and args.provider == "routerai-rest":
+    if args.schemas and args.provider in ("routerai-rest", "routerai-account"):
         parser.error("--schemas применяется только к MCP")
     try:
         result = asyncio.run(asyncio.wait_for(probe(args.provider, args.schemas), timeout=90))
@@ -58,7 +53,7 @@ def main():
         print(json.dumps({"provider": args.provider, "error": causes(exc)}), file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=False))
-    return 0
+    return int(any(isinstance(v, dict) and "error" in v for v in result.values()))
 
 
 if __name__ == "__main__":

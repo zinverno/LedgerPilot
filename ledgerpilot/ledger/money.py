@@ -21,3 +21,8 @@ def kopecks(rubles: str) -> int:
 
 def nanorubles(rubles: str) -> int:
     return _units(rubles, 9)
+
+
+def format_rubles(amount: int) -> str:
+    whole, fraction = divmod(abs(amount), 100)
+    return f"{'-' if amount < 0 else ''}{whole}.{fraction:02d}"

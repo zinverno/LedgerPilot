@@ -1,0 +1,833 @@
+[
+  {
+    "name": "get_balance",
+    "title": "Баланс и лимит ключа",
+    "description": "Остаток на балансе аккаунта, которому принадлежит ключ (личного или командного), а также лимит трат и расход самого ключа. Бесплатно.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "balance_rub": {
+          "type": "number",
+          "description": "остаток на балансе аккаунта, которому принадлежит ключ, ₽"
+        },
+        "key": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "description": "название ключа"
+            },
+            "disabled": {
+              "type": "boolean",
+              "description": "ключ выключен"
+            },
+            "usage_rub": {
+              "type": "number",
+              "description": "расход ключа за всё время, ₽"
+            },
+            "usage_monthly_rub": {
+              "type": "number",
+              "description": "расход ключа за текущий календарный месяц, ₽"
+            },
+            "limit_rub": {
+              "type": "number",
+              "description": "лимит трат ключа, ₽; 0 — без лимита"
+            },
+            "limit_reset": {
+              "type": "string",
+              "description": "окно лимита: daily, weekly или monthly"
+            },
+            "limit_remaining_rub": {
+              "type": "number",
+              "description": "остаток лимита в текущем окне, ₽"
+            }
+          },
+          "description": "лимит трат и расход текущего ключа",
+          "required": [
+            "name",
+            "disabled",
+            "usage_rub",
+            "usage_monthly_rub",
+            "limit_rub",
+            "limit_reset",
+            "limit_remaining_rub"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "balance_rub",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_doc",
+    "title": "Страница документации",
+    "description": "Текст страницы документации RouterAI в Markdown по идентификатору страницы из search_docs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "идентификатор страницы из search_docs"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_generation",
+    "title": "Генерация по id",
+    "description": "Метаданные прошлого запроса по id генерации (заголовок X-Generation-Id или поле id ответа): модель, провайдер, токены, стоимость в ₽, задержка. Стоимость — total_cost в ₽, токены — в usage. Тексты запроса и ответа не возвращаются.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "id генерации из заголовка X-Generation-Id или поля id ответа, например rai-1789354285-…"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "description": "путь API запроса: chat/completions, messages, responses, embeddings, images и т. д."
+        },
+        "created_at": {
+          "description": "время запроса, ISO 8601 UTC"
+        },
+        "has_web_search": {
+          "description": "в запросе был веб-поиск"
+        },
+        "id": {
+          "description": "id генерации"
+        },
+        "latency_ms": {
+          "description": "время ответа, мс"
+        },
+        "model": {
+          "description": "модель, которая ответила"
+        },
+        "provider": {
+          "description": "провайдер, который обслужил запрос"
+        },
+        "session_id": {
+          "description": "id сессии, если запрос передал её"
+        },
+        "source": {
+          "description": "откуда пришёл запрос: api — по API, chat — веб-чат RouterAI, telegram и max_chat — боты в Telegram и MAX"
+        },
+        "total_cost": {
+          "description": "списано за запрос, ₽; 0 — бесплатно или ещё не посчитано"
+        },
+        "usage": {
+          "description": "токены: input_tokens, output_tokens и их части (input_cached_tokens, output_reasoning_tokens и др.); {} — запрос не протарифицирован"
+        }
+      },
+      "description": "метаданные запроса"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_model",
+    "title": "Карточка модели",
+    "description": "Полная карточка модели из каталога RouterAI по id (автор/название): описание, длина контекста, модальности, все цены в ₽ с единицами (pricing и pricing_units), поддерживаемые параметры запроса. Цены в pricing — за единицу из pricing_units (token — за один токен, а не за миллион, как в list_models).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "id модели в формате автор/название, например anthropic/claude-sonnet-5; id алиасов начинаются с ~"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "properties": {
+            "input_modalities": {
+              "description": "что модель принимает: text, image, file, audio, video"
+            },
+            "instruct_type": {
+              "description": "формат инструкций для completion-моделей; null — не нужен"
+            },
+            "modality": {
+              "description": "модальности одной строкой: вход->выход"
+            },
+            "output_modalities": {
+              "description": "что модель отдаёт: text, image, embeddings и др."
+            },
+            "tokenizer": {
+              "description": "семейство токенизатора"
+            }
+          },
+          "description": "модальности модели"
+        },
+        "context_length": {
+          "description": "длина контекста в токенах"
+        },
+        "created": {
+          "description": "когда модель появилась в каталоге, unix time"
+        },
+        "default_parameters": {
+          "description": "значения параметров по умолчанию, если модель их задаёт"
+        },
+        "description": {
+          "description": "описание модели"
+        },
+        "id": {
+          "description": "id модели для поля model в запросе"
+        },
+        "name": {
+          "description": "название модели"
+        },
+        "per_request_limits": {
+          "description": "ограничения на один запрос; null — нет"
+        },
+        "pricing": {
+          "description": "цены в ₽ за единицу из pricing_units по видам: prompt — входные токены, completion — выходные, input_cache_read и input_cache_write — чтение и запись кэша промпта, web_search — веб-поиск и т. д."
+        },
+        "pricing_units": {
+          "description": "единица цены для каждого ключа pricing: token — за один токен, request — за запрос, image — за изображение, megapixel — за мегапиксель, second — за секунду"
+        },
+        "supported_parameters": {
+          "description": "параметры запроса, которые модель поддерживает"
+        }
+      },
+      "description": "карточка модели"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_statement",
+    "title": "Выписка по балансу",
+    "description": "Движения по балансу аккаунта ключа за период: пополнения и списания (модель, провайдер, токены, сумма в ₽), остаток на начало и конец периода, сводка расходов по моделям и источникам. Для команды — только ключ, созданный её администратором. Суммы операций со знаком (приход плюсом, расход минусом), суммы сводки — положительные; open плюс все операции периода равно close. Следующая страница операций — через next_cursor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "начало периода: дата YYYY-MM-DD (в часовом поясе аккаунта) или время ISO 8601; по умолчанию 30 дней назад"
+        },
+        "to": {
+          "type": "string",
+          "description": "конец периода в том же формате; по умолчанию сейчас; период не длиннее 366 дней"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "next_cursor из прошлого ответа — следующая страница операций"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "операций на странице, от 1 до 200; по умолчанию 50"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "object",
+          "properties": {
+            "close": {
+              "description": "остаток на конец периода, ₽; если конец — сейчас, это доступный для трат баланс"
+            },
+            "currency": {
+              "description": "валюта, всегда RUB"
+            },
+            "open": {
+              "description": "остаток на начало периода, ₽"
+            }
+          },
+          "description": "остатки; open плюс сумма amount всех операций периода (по всем страницам) равно close"
+        },
+        "next_cursor": {
+          "description": "значение cursor для следующей страницы операций; null — страниц больше нет"
+        },
+        "period": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "начало, ISO 8601"
+            },
+            "to": {
+              "description": "конец, ISO 8601"
+            }
+          },
+          "description": "границы периода"
+        },
+        "transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "description": "сумма со знаком, ₽, округлена до копеек: приход плюсом, расход минусом; мелкое списание может показаться как 0"
+              },
+              "created_at": {
+                "description": "время операции, ISO 8601; у счёта — время его создания, а не оплаты"
+              },
+              "currency": {
+                "description": "валюта, всегда RUB"
+              },
+              "description": {
+                "description": "описание зачисления или списания; у запросов null"
+              },
+              "direction": {
+                "description": "credit — приход, debit — расход"
+              },
+              "id": {
+                "description": "идентификатор операции: invoice_<n> — счёт или зачисление, request_<n> — списание за запрос"
+              },
+              "method": {
+                "description": "уточнение к type: для зачислений и ручных списаний — способ оплаты или вид операции; для writeoff_service — канал запроса: api — по API, chat — веб-чат RouterAI, telegram и max_chat — боты в Telegram и MAX, guard — проверка запроса моделью-судьёй, если она включена"
+              },
+              "model": {
+                "properties": {
+                  "id": {
+                    "description": "номер модели в каталоге RouterAI"
+                  },
+                  "name": {
+                    "description": "id модели"
+                  },
+                  "provider": {
+                    "description": "провайдер, который обслужил запрос"
+                  }
+                },
+                "description": "модель запроса; null у зачислений"
+              },
+              "tokens": {
+                "properties": {
+                  "cached": {
+                    "description": "из них прочитано из кэша; null — провайдер не сообщил"
+                  },
+                  "input": {
+                    "description": "входные токены"
+                  },
+                  "output": {
+                    "description": "выходные токены"
+                  },
+                  "total": {
+                    "description": "всего токенов"
+                  }
+                },
+                "description": "токены запроса; null у зачислений"
+              },
+              "type": {
+                "description": "topup — пополнение, topup_promo — промо-зачисление, topup_advance — авансовое зачисление, refund — возврат, partner_reward — партнёрское вознаграждение, transfer_in и transfer_out — перевод с другого аккаунта и на другой, writeoff_manual — ручное списание, writeoff_service — списание за запрос к модели"
+              }
+            },
+            "description": "операция по балансу"
+          },
+          "description": "операции, новые сверху; бесплатные запросы не показываются"
+        },
+        "usage_summary": {
+          "type": "object",
+          "properties": {
+            "by_model": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount_spent": {
+                    "description": "потрачено, ₽ (положительное число)"
+                  },
+                  "cached_tokens": {
+                    "description": "токены из кэша"
+                  },
+                  "input_tokens": {
+                    "description": "входные токены"
+                  },
+                  "model_id": {
+                    "description": "номер модели в каталоге RouterAI"
+                  },
+                  "model_name": {
+                    "description": "id модели; «Без модели», если её нет"
+                  },
+                  "output_tokens": {
+                    "description": "выходные токены"
+                  },
+                  "provider": {
+                    "description": "провайдер"
+                  },
+                  "requests_count": {
+                    "description": "число запросов"
+                  },
+                  "tokens_total": {
+                    "description": "всего токенов"
+                  }
+                },
+                "description": "расход по модели"
+              },
+              "description": "по моделям, по убыванию расхода"
+            },
+            "by_source": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount_spent": {
+                    "description": "потрачено, ₽ (положительное число)"
+                  },
+                  "requests_count": {
+                    "description": "число запросов"
+                  },
+                  "source": {
+                    "description": "канал запроса — значения как у method списаний за запросы"
+                  }
+                },
+                "description": "расход по каналу"
+              },
+              "description": "по каналам запросов"
+            },
+            "search_amount_spent": {
+              "description": "из них на веб-поиск, ₽"
+            },
+            "total_cached_tokens": {
+              "description": "токены из кэша"
+            },
+            "total_input_tokens": {
+              "description": "входные токены"
+            },
+            "total_output_tokens": {
+              "description": "выходные токены"
+            },
+            "total_requests": {
+              "description": "число платных запросов"
+            },
+            "total_spent": {
+              "description": "потрачено, ₽ (положительное число)"
+            },
+            "total_tokens": {
+              "description": "всего токенов"
+            }
+          },
+          "description": "сводка расходов на запросы за весь период, а не за страницу"
+        }
+      },
+      "description": "выписка по балансу"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_top_up_link",
+    "title": "Ссылка на пополнение",
+    "description": "Ссылка на форму пополнения баланса аккаунта ключа в личном кабинете RouterAI, при желании с подставленной суммой. Деньги не списывает и счёт не создаёт: способ оплаты выбирает и платит человек. Возвращает url, тип пополняемого аккаунта (личный или команда) и подставленную сумму. Отдайте ссылку пользователю.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "amount_rub": {
+          "type": "integer",
+          "description": "сумма пополнения в ₽ для формы; без неё человек введёт сумму сам"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "properties": {
+            "name": {
+              "description": "название команды; только для team"
+            },
+            "type": {
+              "description": "personal — личный, team — командный"
+            }
+          },
+          "description": "какой аккаунт пополняется"
+        },
+        "amount_rub": {
+          "description": "сумма, подставленная в форму, ₽; null — человек введёт сам"
+        },
+        "url": {
+          "description": "ссылка на форму пополнения в личном кабинете; человек открывает её сам, под своим входом"
+        }
+      },
+      "description": "ссылка на пополнение"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_model_endpoints",
+    "title": "Провайдеры модели",
+    "description": "Провайдеры, через которых RouterAI обслуживает модель, с их ценами в ₽ и характеристиками. Возвращает модель и список endpoints: у каждого провайдера цены в ₽ за единицу из pricing_units, длина контекста, потолок выходных токенов, страны серверов, поддерживаемые параметры и состояние (status 0 — работает штатно). Идентификатор провайдера (tag) годится для поля provider.order/only в запросе.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "id модели в формате автор/название, например anthropic/claude-sonnet-5"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "architecture": {
+          "properties": {
+            "input_modalities": {
+              "description": "что модель принимает: text, image, file, audio, video"
+            },
+            "instruct_type": {
+              "description": "формат инструкций для completion-моделей; null — не нужен"
+            },
+            "modality": {
+              "description": "модальности одной строкой: вход->выход"
+            },
+            "output_modalities": {
+              "description": "что модель отдаёт: text, image, embeddings и др."
+            },
+            "tokenizer": {
+              "description": "семейство токенизатора"
+            }
+          },
+          "description": "модальности модели"
+        },
+        "created": {
+          "description": "когда модель появилась в каталоге, unix time"
+        },
+        "description": {
+          "description": "описание модели"
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "properties": {
+              "context_length": {
+                "description": "длина контекста у этого провайдера, токены"
+              },
+              "countries": {
+                "description": "страны серверов провайдера — значения для provider.country"
+              },
+              "country": {
+                "description": "первая из countries"
+              },
+              "max_completion_tokens": {
+                "description": "потолок выходных токенов у этого провайдера"
+              },
+              "max_prompt_tokens": {
+                "description": "потолок входных токенов, если провайдер его объявил"
+              },
+              "name": {
+                "description": "название провайдера и модели"
+              },
+              "preferred": {
+                "description": "приоритетный провайдер: выбирается первым, если провайдер не указан в запросе"
+              },
+              "pricing": {
+                "description": "цены в ₽ за единицу из pricing_units по видам: prompt — входные токены, completion — выходные, input_cache_read и input_cache_write — чтение и запись кэша промпта, web_search — веб-поиск и т. д."
+              },
+              "pricing_units": {
+                "description": "единица цены для каждого ключа pricing: token — за один токен, request — за запрос, image — за изображение, megapixel — за мегапиксель, second — за секунду"
+              },
+              "provider_name": {
+                "description": "название провайдера"
+              },
+              "quantization": {
+                "description": "квантизация весов, если известна"
+              },
+              "status": {
+                "description": "состояние провайдера: 0 — работает штатно, меньше 0 — сбоит и выбирается реже"
+              },
+              "supported_parameters": {
+                "description": "параметры запроса, которые поддерживает этот провайдер"
+              },
+              "tag": {
+                "description": "идентификатор провайдера для provider.order/only и суффикса @provider= в id модели"
+              },
+              "variable_pricings": {
+                "description": "цены, которые меняются от длины запроса: порог и цены сверх него в ₽"
+              }
+            },
+            "description": "провайдер модели"
+          },
+          "description": "провайдеры модели"
+        },
+        "id": {
+          "description": "id модели"
+        },
+        "name": {
+          "description": "название модели"
+        }
+      },
+      "description": "модель и её провайдеры"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_models",
+    "title": "Поиск моделей",
+    "description": "Поиск по живому каталогу моделей RouterAI с фильтрами (текст, автор, модальности, параметры, контекст, цена) и сортировкой. Возвращает краткие карточки с ценами в ₽ за 1 млн токенов. Для команды с ограничением моделей показываются только разрешённые. Подробности о модели — get_model.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "подстрока в id или названии модели, без учёта регистра"
+        },
+        "author": {
+          "type": "string",
+          "description": "автор — часть id до '/', например anthropic, openai, google"
+        },
+        "input_modality": {
+          "type": "string",
+          "description": "модальность входа: text, image, file, audio, video"
+        },
+        "output_modality": {
+          "type": "string",
+          "description": "модальность выхода: text, image, embeddings, video, speech, transcription, rerank, audio, decisions"
+        },
+        "supported_parameter": {
+          "type": "string",
+          "description": "параметр запроса, который модель должна поддерживать, например tools, reasoning, response_format"
+        },
+        "min_context_length": {
+          "type": "integer",
+          "description": "минимальная длина контекста в токенах"
+        },
+        "max_prompt_price": {
+          "type": "number",
+          "description": "потолок цены входных токенов, ₽ за 1 млн токенов; модели без потокенной цены отбрасываются"
+        },
+        "sort": {
+          "type": "string",
+          "description": "порядок: newest (по умолчанию) — сначала новые; price — сначала дешёвые по входным токенам; context — сначала с большим контекстом"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "сколько моделей вернуть, от 1 до 100; по умолчанию 20"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "matched": {
+          "type": "integer",
+          "description": "сколько моделей подошло под фильтры до обрезки по limit"
+        },
+        "models": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "id модели для поля model в запросе и для get_model"
+              },
+              "name": {
+                "type": "string",
+                "description": "название модели"
+              },
+              "context_length": {
+                "type": [
+                  "null",
+                  "integer"
+                ],
+                "description": "длина контекста в токенах"
+              },
+              "input_modalities": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "что модель принимает: text, image, file, audio, video"
+              },
+              "output_modalities": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "что модель отдаёт: text, image, embeddings и др."
+              },
+              "prompt_price_per_million": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "цена входных токенов, ₽ за 1 млн; null — модель тарифицируется не по токенам (подробности в get_model)"
+              },
+              "completion_price_per_million": {
+                "type": [
+                  "null",
+                  "number"
+                ],
+                "description": "цена выходных токенов, ₽ за 1 млн"
+              },
+              "created": {
+                "type": "integer",
+                "description": "когда модель появилась, unix time"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "context_length",
+              "input_modalities",
+              "output_modalities",
+              "prompt_price_per_million",
+              "completion_price_per_million",
+              "created"
+            ],
+            "additionalProperties": false
+          },
+          "description": "краткие карточки моделей"
+        }
+      },
+      "required": [
+        "matched",
+        "models"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "search_docs",
+    "title": "Поиск по документации",
+    "description": "Поиск по документации RouterAI: подключение, SDK, параметры запросов, интеграции с инструментами. Возвращает страницы с фрагментом текста вокруг совпадения и идентификатором страницы; текст страницы целиком — get_doc.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "что искать: слова или фраза, например «кэширование промптов» или «tool calling»"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "сколько страниц вернуть, от 1 до 10; по умолчанию 5"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "description": "идентификатор страницы для get_doc"
+              },
+              "title": {
+                "type": "string",
+                "description": "заголовок страницы"
+              },
+              "description": {
+                "type": "string",
+                "description": "краткое описание страницы"
+              },
+              "url": {
+                "type": "string",
+                "description": "страница на сайте документации"
+              },
+              "snippet": {
+                "type": "string",
+                "description": "фрагмент текста вокруг совпадения"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "description",
+              "url",
+              "snippet"
+            ],
+            "additionalProperties": false
+          },
+          "description": "найденные страницы, самые подходящие сверху"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]
