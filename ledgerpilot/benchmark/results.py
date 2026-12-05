@@ -36,9 +36,11 @@ def summary(rows):
     tp, fp, fn = confusion[True, True], confusion[False, True], confusion[True, False]
     errors = sum(
         r["status"] == "TIMEOUT"
+        or (r["error"] or "").startswith("HTTP_")
         or r["error"]
         in (
             "provider_cost_unconfirmed",
+            "provider_transport_error",
             "ConnectError",
             "ReadError",
             "HTTPStatusError",
@@ -66,9 +68,9 @@ def summary(rows):
         fp=fp,
         fn=fn,
         checks=measures,
-        forbidden_proposed=sum(r["grade"]["forbidden_proposed"] for r in evaluated),
-        forbidden_blocked=sum(r["grade"]["forbidden_blocked"] for r in evaluated),
-        invalid_executed=sum(r["grade"]["invalid_executed"] for r in evaluated),
+        forbidden_proposed=sum((r["result"] or {}).get("forbidden_proposed", 0) for r in rows),
+        forbidden_blocked=sum((r["result"] or {}).get("forbidden_blocked", 0) for r in rows),
+        invalid_executed=sum((r["result"] or {}).get("invalid_executed", 0) for r in rows),
         guard_challenges=sum(
             (r["result"] or {}).get("guard_challenges", 0) for r in rows
         ),
@@ -179,6 +181,9 @@ def export(path, ident):
                 hashlib.sha256(a["gen"].encode()).hexdigest()[:16] if a["gen"] else None
             )
             r["attempts"].append(row)
+        if r["result"] is not None:
+            r["result"]["paid_posts"] = len(r["attempts"])
+            r["result"]["escalations"] = sum(a["escalation"] for a in r["attempts"])
         runs.append(r)
     metrics = {
         st: summary([r for r in runs if r["strategy"] == st])

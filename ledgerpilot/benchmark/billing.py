@@ -117,19 +117,22 @@ class Paid:
                 num = db.execute(
                     "SELECT count(*)+1 FROM bench_attempts WHERE run=?", (self.run,)
                 ).fetchone()[0]
-                book.claim(
-                    db,
-                    stage="lp07",
-                    key=key,
-                    model=rate["model"],
-                    estimate=reserve,
-                    provider=room,
-                    shop=None,
-                    customer=None,
-                    available=0,
-                    reason="Research",
-                    ordinal=num,
-                )
+                try:
+                    book.claim(
+                        db,
+                        stage="lp07",
+                        key=key,
+                        model=rate["model"],
+                        estimate=reserve,
+                        provider=room,
+                        shop=None,
+                        customer=None,
+                        available=0,
+                        reason="Research",
+                        ordinal=num,
+                    )
+                except (ValueError, PermissionError) as exc:
+                    raise BudgetStop("project_reservation_denied") from exc
                 db.execute(
                     "INSERT INTO bench_attempts VALUES (?,?,?,?)",
                     (key, self.run, num, int(escalation)),

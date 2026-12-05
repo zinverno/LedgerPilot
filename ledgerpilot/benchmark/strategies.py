@@ -141,10 +141,11 @@ class Catalog:
         return CATALOG
 
 
-async def run_case(directory, data, strategy, adapter):
+async def run_case(directory, data, strategy, adapter, observation=None):
     path = directory / "merchant.db"
     spec, choices = route(data, strategy)
-    out = dict(
+    out = observation if observation is not None else {}
+    out.update(
         action=None,
         cause=None,
         evidence=[],
@@ -159,7 +160,7 @@ async def run_case(directory, data, strategy, adapter):
         escalations=0,
         proposal_history=[],
     )
-    async with merchant(path, data) as gateway:
+    async with merchant(path, data, out) as gateway:
         if data["kind"] == "payment":
             await payment(path, gateway, out, adapter, strategy, choices, data)
         elif not data["wallet_k"]:
@@ -272,15 +273,6 @@ async def run_case(directory, data, strategy, adapter):
                         completed=True,
                     )
                     break
-        with connection(path, readonly=True) as db:
-            out["entries_k"] = [
-                r[0] for r in db.execute("SELECT delta_kopecks FROM internal_ledger")
-            ]
-        out.update(
-            balance_k=balance(path),
-            mcp_calls=len(gateway.calls),
-            mcp_methods=sorted(set(gateway.calls)),
-        )
     return out
 
 

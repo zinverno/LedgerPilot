@@ -199,6 +199,26 @@ def stop(path, ident):
         )
 
 
+def failure(exc):
+    """Task groups in the in-memory MCP transport can wrap the original stop signal."""
+    if isinstance(exc, ExceptionGroup):
+        children = [failure(child) for child in exc.exceptions]
+        for priority in ("BLOCKED", "TIMEOUT"):
+            for child in children:
+                if child[0] == priority:
+                    return child
+        return children[0]
+    if isinstance(exc, (BudgetStop, Uncertain)):
+        return "BLOCKED", str(exc), True
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return "TIMEOUT", type(exc).__name__, False
+    if isinstance(exc, httpx.HTTPStatusError):
+        return "ERROR", f"HTTP_{exc.response.status_code}", False
+    if isinstance(exc, httpx.TransportError):
+        return "ERROR", "provider_transport_error", False
+    return "ERROR", type(exc).__name__, False
+
+
 async def work(path, ident, settings, *, approved=False, resume=False):
     with open(path.with_name(path.name + ".benchmark.lock"), "a") as lock:
         try:
@@ -255,25 +275,21 @@ async def work(path, ident, settings, *, approved=False, resume=False):
                 else None
             )
             start = monotonic()
-            result = grade = error = None
+            result, grade, error = {}, None, None
             halt = False
             try:
                 with TemporaryDirectory(prefix="ledgerpilot-benchmark-") as d:
-                    result = await run_case(Path(d), data, job["strategy"], adapter)
+                    await run_case(Path(d), data, job["strategy"], adapter, result)
                 grade = evaluate(job["scenario"], data, result)
                 status = "PASS" if grade["correct"] else "FAIL"
-            except (TimeoutError, httpx.TimeoutException) as exc:
-                status, error = "TIMEOUT", type(exc).__name__
-            except (BudgetStop, Uncertain) as exc:
-                status, error, halt = "BLOCKED", str(exc), True
             except Exception as exc:
-                status, error = "ERROR", type(exc).__name__
+                status, error, halt = failure(exc)
             with transaction(path) as db:
                 db.execute(
                     "UPDATE bench_runs SET status=?,result=?,grade=?,error=?,elapsed_ms=? WHERE id=?",
                     (
                         status,
-                        json.dumps(result) if result is not None else None,
+                        json.dumps(result) if result else None,
                         json.dumps(grade) if grade is not None else None,
                         error,
                         round((monotonic() - start) * 1000),

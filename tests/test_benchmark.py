@@ -276,3 +276,37 @@ def test_idempotent_series_and_stop_before_first_claim(tmp_path):
     assert report["state"] == "stopped" and all(
         r["status"] == "NOT RUN" for r in report["runs"]
     )
+
+@pytest.mark.parametrize(
+    ("exception", "expected"),
+    [
+        (billing.BudgetStop("tariff_changed"), ("BLOCKED", "tariff_changed", True)),
+        (billing.Uncertain("provider_cost_unconfirmed"), ("BLOCKED", "provider_cost_unconfirmed", True)),
+        (TimeoutError(), ("TIMEOUT", "TimeoutError", False)),
+    ],
+)
+def test_mcp_task_group_preserves_stop_and_timeout(tmp_path, exception, expected):
+    class Failing:
+        async def generate(self, *args, **kwargs):
+            raise exception
+
+    observed = {}
+    with pytest.raises(ExceptionGroup) as error:
+        asyncio.run(run_case(tmp_path, CASES["E01"], "Economy", Failing(), observed))
+    assert observed["entries_k"] == [] and observed["balance_k"] == 0
+    assert observed["completed"] is False
+    assert engine.failure(error.value) == expected
+
+
+def test_budget_stop_from_transport_persists_block_and_stops_queue(tmp_path, monkeypatch):
+    async def blocked(*_):
+        raise ExceptionGroup("transport", [billing.BudgetStop("tariff_changed")])
+
+    db = tmp_path / "bench.db"
+    series = create(db, ["Rules Only"])
+    monkeypatch.setattr(engine, "run_case", blocked)
+    asyncio.run(work(db, series, Settings()))
+    out = export(db, series)
+    assert out["state"] == "stopped"
+    assert out["runs"][0]["error"] == "tariff_changed"
+    assert out["metrics"]["Rules Only"]["states"] == {"BLOCKED": 1, "NOT RUN": 15}

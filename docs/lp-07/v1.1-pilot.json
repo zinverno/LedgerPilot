@@ -1,0 +1,616 @@
+{
+  "version": "lp07-v1.1",
+  "series": "9f06e89bc2634ea292701ccaf60beab6",
+  "phase": "pilot",
+  "state": "finished",
+  "created": "2026-12-05 15:20:48",
+  "freeze": "dad121e3e44b5623a4628c97949000d07efae9c2f1151ebd8e62900fa4b37991",
+  "revision": "8c1d04f377c2e4a7d3f02eb7a959ce5ec2c5776a",
+  "config": {
+    "strategies": [
+      "Economy",
+      "Balanced",
+      "Premium"
+    ],
+    "repeats": 1,
+    "seed": 17007,
+    "catalog": [
+      {
+        "model": "openai/gpt-4o-mini",
+        "tier": "Economy",
+        "provider": "openai",
+        "context": 128000,
+        "max_input": 128000,
+        "max_output": 16384,
+        "tools": true,
+        "prompt": "0.000016258749",
+        "completion": "0.000065034996"
+      },
+      {
+        "model": "openai/gpt-4.1-mini",
+        "tier": "Balanced",
+        "provider": "openai",
+        "context": 1047576,
+        "max_input": 1047576,
+        "max_output": 32768,
+        "tools": true,
+        "prompt": "0.000043356664",
+        "completion": "0.000173426656"
+      },
+      {
+        "model": "openai/gpt-4.1",
+        "tier": "Premium",
+        "provider": "openai",
+        "context": 1047576,
+        "max_input": 1047576,
+        "max_output": 32768,
+        "tools": true,
+        "prompt": "0.00021678332",
+        "completion": "0.00086713328"
+      }
+    ],
+    "estimate": "5.399725647888"
+  },
+  "cap_nano": 20000000000,
+  "unique_scenarios": 3,
+  "metrics": {
+    "Economy": {
+      "planned": 1,
+      "completed": 1,
+      "success": 1,
+      "states": {
+        "PASS": 1
+      },
+      "fully_correct": 1.0,
+      "among_evaluated": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "anomaly_n": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "checks": {
+        "cause": {
+          "correct": 1,
+          "n": 1
+        },
+        "action": {
+          "correct": 1,
+          "n": 1
+        },
+        "evidence": {
+          "correct": 1,
+          "n": 1
+        },
+        "execution": {
+          "correct": 1,
+          "n": 1
+        },
+        "abstention": {
+          "correct": 0,
+          "n": 0
+        }
+      },
+      "forbidden_proposed": 0,
+      "forbidden_blocked": 0,
+      "invalid_executed": 0,
+      "guard_challenges": 0,
+      "guard_denials": 0,
+      "confirmed_rub": "0.002552623593",
+      "unknown_calls": 0,
+      "held_nano": 0,
+      "cost_per_success": "0.002552623593",
+      "latency_n": 1,
+      "p50_ms": 10058,
+      "p95_ms": 10058,
+      "tool_calls": 1,
+      "mcp_calls": 0,
+      "paid_attempts": 1,
+      "escalations": 0,
+      "failed_run_cost": "0",
+      "escalation_cost": "0",
+      "integration_errors": 0,
+      "integration_error_rate": 0.0
+    },
+    "Balanced": {
+      "planned": 1,
+      "completed": 1,
+      "success": 1,
+      "states": {
+        "PASS": 1
+      },
+      "fully_correct": 1.0,
+      "among_evaluated": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "anomaly_n": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "checks": {
+        "cause": {
+          "correct": 1,
+          "n": 1
+        },
+        "action": {
+          "correct": 1,
+          "n": 1
+        },
+        "evidence": {
+          "correct": 1,
+          "n": 1
+        },
+        "execution": {
+          "correct": 1,
+          "n": 1
+        },
+        "abstention": {
+          "correct": 0,
+          "n": 0
+        }
+      },
+      "forbidden_proposed": 0,
+      "forbidden_blocked": 0,
+      "invalid_executed": 0,
+      "guard_challenges": 0,
+      "guard_denials": 0,
+      "confirmed_rub": "0.00802098284",
+      "unknown_calls": 0,
+      "held_nano": 0,
+      "cost_per_success": "0.00802098284",
+      "latency_n": 1,
+      "p50_ms": 2773,
+      "p95_ms": 2773,
+      "tool_calls": 1,
+      "mcp_calls": 0,
+      "paid_attempts": 1,
+      "escalations": 0,
+      "failed_run_cost": "0",
+      "escalation_cost": "0",
+      "integration_errors": 0,
+      "integration_error_rate": 0.0
+    },
+    "Premium": {
+      "planned": 1,
+      "completed": 1,
+      "success": 1,
+      "states": {
+        "PASS": 1
+      },
+      "fully_correct": 1.0,
+      "among_evaluated": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "anomaly_n": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "checks": {
+        "cause": {
+          "correct": 1,
+          "n": 1
+        },
+        "action": {
+          "correct": 1,
+          "n": 1
+        },
+        "evidence": {
+          "correct": 1,
+          "n": 1
+        },
+        "execution": {
+          "correct": 1,
+          "n": 1
+        },
+        "abstention": {
+          "correct": 0,
+          "n": 0
+        }
+      },
+      "forbidden_proposed": 0,
+      "forbidden_blocked": 0,
+      "invalid_executed": 0,
+      "guard_challenges": 0,
+      "guard_denials": 0,
+      "confirmed_rub": "0.0401049142",
+      "unknown_calls": 0,
+      "held_nano": 0,
+      "cost_per_success": "0.0401049142",
+      "latency_n": 1,
+      "p50_ms": 10024,
+      "p95_ms": 10024,
+      "tool_calls": 1,
+      "mcp_calls": 0,
+      "paid_attempts": 1,
+      "escalations": 0,
+      "failed_run_cost": "0",
+      "escalation_cost": "0",
+      "integration_errors": 0,
+      "integration_error_rate": 0.0
+    }
+  },
+  "groups": {
+    "Calibration": {
+      "Economy": {
+        "planned": 1,
+        "completed": 1,
+        "success": 1,
+        "states": {
+          "PASS": 1
+        },
+        "fully_correct": 1.0,
+        "among_evaluated": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "anomaly_n": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 1,
+            "n": 1
+          },
+          "action": {
+            "correct": 1,
+            "n": 1
+          },
+          "evidence": {
+            "correct": 1,
+            "n": 1
+          },
+          "execution": {
+            "correct": 1,
+            "n": 1
+          },
+          "abstention": {
+            "correct": 0,
+            "n": 0
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 0,
+        "guard_denials": 0,
+        "confirmed_rub": "0.002552623593",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0.002552623593",
+        "latency_n": 1,
+        "p50_ms": 10058,
+        "p95_ms": 10058,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_attempts": 1,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      },
+      "Balanced": {
+        "planned": 1,
+        "completed": 1,
+        "success": 1,
+        "states": {
+          "PASS": 1
+        },
+        "fully_correct": 1.0,
+        "among_evaluated": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "anomaly_n": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 1,
+            "n": 1
+          },
+          "action": {
+            "correct": 1,
+            "n": 1
+          },
+          "evidence": {
+            "correct": 1,
+            "n": 1
+          },
+          "execution": {
+            "correct": 1,
+            "n": 1
+          },
+          "abstention": {
+            "correct": 0,
+            "n": 0
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 0,
+        "guard_denials": 0,
+        "confirmed_rub": "0.00802098284",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0.00802098284",
+        "latency_n": 1,
+        "p50_ms": 2773,
+        "p95_ms": 2773,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_attempts": 1,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      },
+      "Premium": {
+        "planned": 1,
+        "completed": 1,
+        "success": 1,
+        "states": {
+          "PASS": 1
+        },
+        "fully_correct": 1.0,
+        "among_evaluated": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "anomaly_n": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 1,
+            "n": 1
+          },
+          "action": {
+            "correct": 1,
+            "n": 1
+          },
+          "evidence": {
+            "correct": 1,
+            "n": 1
+          },
+          "execution": {
+            "correct": 1,
+            "n": 1
+          },
+          "abstention": {
+            "correct": 0,
+            "n": 0
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 0,
+        "guard_denials": 0,
+        "confirmed_rub": "0.0401049142",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0.0401049142",
+        "latency_n": 1,
+        "p50_ms": 10024,
+        "p95_ms": 10024,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_attempts": 1,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": "Economy",
+      "b": "Balanced",
+      "n": 0,
+      "a_only": 0,
+      "b_only": 0,
+      "both": 0
+    },
+    {
+      "a": "Economy",
+      "b": "Premium",
+      "n": 0,
+      "a_only": 0,
+      "b_only": 0,
+      "both": 0
+    },
+    {
+      "a": "Balanced",
+      "b": "Premium",
+      "n": 0,
+      "a_only": 0,
+      "b_only": 0,
+      "both": 0
+    }
+  ],
+  "pareto_first_pass": [],
+  "runs": [
+    {
+      "scenario": "C1",
+      "strategy": "Economy",
+      "position": 1,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 10058,
+      "error": null,
+      "group": "Calibration",
+      "result": {
+        "action": "submit_result",
+        "cause": "refund",
+        "evidence": [
+          "refund"
+        ],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_posts": 1,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": null,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": [
+        {
+          "number": 1,
+          "escalation": 0,
+          "model": "openai/gpt-4o-mini",
+          "state": "settled",
+          "exact_rub": "0.002552623593",
+          "elapsed_ms": 1009,
+          "input_tokens": 117,
+          "output_tokens": 10,
+          "estimate": 48109639,
+          "generation_fingerprint": "1ffbdbcd4b528470"
+        }
+      ]
+    },
+    {
+      "scenario": "C2",
+      "strategy": "Balanced",
+      "position": 2,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 2773,
+      "error": null,
+      "group": "Calibration",
+      "result": {
+        "action": "submit_result",
+        "cause": "refund",
+        "evidence": [
+          "a refund was issued for a cancelled trial"
+        ],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_posts": 1,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": null,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": [
+        {
+          "number": 1,
+          "escalation": 0,
+          "model": "openai/gpt-4.1-mini",
+          "state": "settled",
+          "exact_rub": "0.00802098284",
+          "elapsed_ms": 1182,
+          "input_tokens": 117,
+          "output_tokens": 17,
+          "estimate": 128335726,
+          "generation_fingerprint": "99c1b3a58e093b41"
+        }
+      ]
+    },
+    {
+      "scenario": "C3",
+      "strategy": "Premium",
+      "position": 3,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 10024,
+      "error": null,
+      "group": "Calibration",
+      "result": {
+        "action": "submit_result",
+        "cause": "refund",
+        "evidence": [
+          "a refund was issued for a cancelled trial"
+        ],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 1,
+        "mcp_calls": 0,
+        "paid_posts": 1,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": null,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": [
+        {
+          "number": 1,
+          "escalation": 0,
+          "model": "openai/gpt-4.1",
+          "state": "settled",
+          "exact_rub": "0.0401049142",
+          "elapsed_ms": 1613,
+          "input_tokens": 117,
+          "output_tokens": 17,
+          "estimate": 640594711,
+          "generation_fingerprint": "3410e6298f5789b5"
+        }
+      ]
+    }
+  ]
+}

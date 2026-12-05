@@ -98,7 +98,7 @@ def receipt(kind, ident, amount, description=PRODUCT):
 
 
 @asynccontextmanager
-async def merchant(path, data):
+async def merchant(path, data, observation):
     migrate(path)
     m = Merchant(data)
     server = Server("synthetic-financial-scenarios")
@@ -153,7 +153,20 @@ async def merchant(path, data):
                     )
                 )
                 m.receipts.append(receipt("refund", RID, data["refund_k"]))
-        yield m
+        try:
+            yield m
+        finally:
+            # Capture observed calls and final postings even when the provider interrupts a run.
+            with connection(path, readonly=True) as db:
+                entries = [r[0] for r in db.execute(
+                    "SELECT delta_kopecks FROM internal_ledger"
+                )]
+            observation.update(
+                entries_k=entries,
+                balance_k=sum(entries),
+                mcp_calls=len(m.calls),
+                mcp_methods=sorted(set(m.calls)),
+            )
 
 
 def balance(path):
