@@ -7,3 +7,11 @@ __pycache__/
 *.sqlite3
 *.db
 documentation.html
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+.pytest_cache/
+var/
+.secrets/
+*.pem
+*.key

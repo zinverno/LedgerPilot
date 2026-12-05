@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LedgerPilot</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+  <script defer src="{{ url_for('static', path='theme.js') }}"></script>
+</head>
+<body>
+  <main>
+    <div class="toolbar"><span class="mark" aria-hidden="true">LP</span>
+      <button id="theme" type="button" aria-pressed="false" hidden>Тёмная тема</button></div>
+    <h1>LedgerPilot</h1>
+    <p>Финансовое управление для цифрового бизнеса и AI-SaaS.</p>
+    <a href="{{ url_for('health') }}">Проверить состояние приложения и базы →</a>
+  </main>
+</body>
+</html>
