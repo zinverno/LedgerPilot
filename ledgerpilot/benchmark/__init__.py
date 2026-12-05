@@ -1,1 +1,1 @@
-"""Benchmark Engine. В LP-01 внешний запуск моделей и сравнение результатов отключены."""
+"""Reproducible, shop-isolated economic evaluation for LedgerPilot."""

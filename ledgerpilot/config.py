@@ -21,3 +21,4 @@ class Settings(BaseSettings):
     ledgerpilot_lp03_approved: bool = False
     ledgerpilot_investigator_budget_db: Path = PROJECT_BOOK
     ledgerpilot_lp04_approved: bool = False
+    ledgerpilot_lp07_approved: bool = False

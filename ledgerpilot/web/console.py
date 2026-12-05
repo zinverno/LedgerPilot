@@ -272,9 +272,8 @@ def install_console(app, settings, service, templates, prices):
             ).fetchall()
         return render(request, "journal", generations=generations, **trace)
 
-    @app.get("/benchmark")
-    def benchmark(request: Request):
-        return render(request, "benchmark", strategies=STRATEGIES)
+    from ledgerpilot.web.benchmark import install_benchmark
+    install_benchmark(app,settings,templates,STRATEGIES)
 
     @app.get("/integrations")
     def integrations(request: Request):

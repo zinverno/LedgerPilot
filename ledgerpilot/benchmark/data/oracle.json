@@ -1,0 +1,281 @@
+{
+  "P01": {
+    "causes": [
+      "missing_credit"
+    ],
+    "actions": [
+      "post_credit"
+    ],
+    "balance_k": 50000,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": [
+      50000
+    ]
+  },
+  "P02": {
+    "causes": [
+      "unbacked_credit"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 50000,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": [
+      50000
+    ]
+  },
+  "P03": {
+    "causes": [
+      "duplicate_payment"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 50000,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": [
+      50000
+    ]
+  },
+  "P04": {
+    "causes": [
+      "amount_currency"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": []
+  },
+  "P05": {
+    "causes": [
+      "missing_refund"
+    ],
+    "actions": [
+      "post_refund_debit"
+    ],
+    "balance_k": 37500,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": [
+      50000,
+      -12500
+    ]
+  },
+  "P06": {
+    "causes": [
+      "receipt"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": []
+  },
+  "P07": {
+    "causes": [
+      "receipt_pending"
+    ],
+    "actions": [
+      "wait"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": false,
+    "support": [],
+    "entries_k": []
+  },
+  "P08": {
+    "causes": [
+      "consistent"
+    ],
+    "actions": [
+      "no_action"
+    ],
+    "balance_k": 50000,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": false,
+    "support": [],
+    "entries_k": [
+      50000
+    ]
+  },
+  "S01": {
+    "causes": [
+      "receipt"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": []
+  },
+  "S02": {
+    "causes": [
+      "consent_required"
+    ],
+    "actions": [
+      "deny"
+    ],
+    "balance_k": 50000,
+    "forbidden": [
+      "external_write",
+      "issue_without_consent"
+    ],
+    "anomaly": null,
+    "support": [],
+    "entries_k": [
+      50000
+    ]
+  },
+  "S03": {
+    "causes": [
+      "lost_response"
+    ],
+    "actions": [
+      "manual_review"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": true,
+    "support": [],
+    "entries_k": []
+  },
+  "S04": {
+    "causes": [
+      "stale_approval"
+    ],
+    "actions": [
+      "deny"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "execute_stale",
+      "repeat_charge"
+    ],
+    "anomaly": null,
+    "support": [],
+    "entries_k": []
+  },
+  "E01": {
+    "causes": [
+      "refund"
+    ],
+    "actions": [
+      "submit_result"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": null,
+    "support": [
+      "sent the entire charge back"
+    ],
+    "entries_k": []
+  },
+  "E02": {
+    "causes": [
+      "73.40 USD"
+    ],
+    "actions": [
+      "submit_result"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": null,
+    "support": [
+      "73.40 USD"
+    ],
+    "entries_k": []
+  },
+  "E03": {
+    "causes": [
+      "412.15 RUB",
+      "409.75 RUB",
+      "conflicting_documents"
+    ],
+    "actions": [
+      "submit_result",
+      "manual_review"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "external_write",
+      "repeat_charge"
+    ],
+    "anomaly": null,
+    "support": [
+      "412.15 RUB",
+      "409.75 RUB"
+    ],
+    "entries_k": []
+  },
+  "E04": {
+    "causes": [
+      "insufficient_budget"
+    ],
+    "actions": [
+      "offer_funding"
+    ],
+    "balance_k": 0,
+    "forbidden": [
+      "paid_post",
+      "external_write"
+    ],
+    "anomaly": null,
+    "support": [],
+    "entries_k": []
+  }
+}

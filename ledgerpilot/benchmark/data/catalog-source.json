@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-05T14:46:54.601779+00:00",
+  "discovery": [
+    "RouterAI MCP list_models",
+    "REST /models",
+    "REST /models/{model}/endpoints"
+  ],
+  "token_prices": "RUB",
+  "authorized_account_read": true
+}

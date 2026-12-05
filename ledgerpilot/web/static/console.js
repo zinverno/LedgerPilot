@@ -93,32 +93,3 @@ document.addEventListener("click", (event) => {
       ),
     );
 });
-const strategies = [...document.querySelectorAll("input.strategy")];
-if (strategies.length) {
-  function count() {
-    document.getElementById("strategy-count").textContent = strategies.filter(
-      (b) => b.checked,
-    ).length;
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem("lp.benchmark.strategies"));
-    if (Array.isArray(saved))
-      strategies.forEach((b) => (b.checked = saved.includes(b.value)));
-  } catch {}
-  count();
-  strategies.forEach((b) =>
-    b.addEventListener("change", () => {
-      count();
-      try {
-        localStorage.setItem(
-          "lp.benchmark.strategies",
-          JSON.stringify(
-            strategies.filter((b) => b.checked).map((b) => b.value),
-          ),
-        );
-      } catch {}
-      document.querySelector("#bench-status").textContent =
-        "Конфигурация обновлена. Эксперимент не запущен.";
-    }),
-  );
-}

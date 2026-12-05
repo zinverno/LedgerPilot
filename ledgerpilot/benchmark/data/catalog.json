@@ -1,0 +1,35 @@
+[
+  {
+    "model": "openai/gpt-4o-mini",
+    "tier": "Economy",
+    "provider": "openai",
+    "context": 128000,
+    "max_input": 128000,
+    "max_output": 16384,
+    "tools": true,
+    "prompt": "0.000016258749",
+    "completion": "0.000065034996"
+  },
+  {
+    "model": "openai/gpt-4.1-mini",
+    "tier": "Balanced",
+    "provider": "openai",
+    "context": 1047576,
+    "max_input": 1047576,
+    "max_output": 32768,
+    "tools": true,
+    "prompt": "0.000043356664",
+    "completion": "0.000173426656"
+  },
+  {
+    "model": "openai/gpt-4.1",
+    "tier": "Premium",
+    "provider": "openai",
+    "context": 1047576,
+    "max_input": 1047576,
+    "max_output": 32768,
+    "tools": true,
+    "prompt": "0.00021678332",
+    "completion": "0.00086713328"
+  }
+]

@@ -69,7 +69,7 @@ def install(app, settings, templates):
             "/integrity",
             "/economics",
         ) and not request.url.path.startswith(
-            ("/api/payments", "/api/integrity", "/api/economics", "/api/integrations")
+            ("/api/payments", "/api/integrity", "/api/economics", "/api/integrations", "/api/benchmark")
         ):
             return await call_next(request)
         # A fresh installation can show its public setup page without exposing financial data.

@@ -1,53 +1,33 @@
 {% extends "base.html" %}{% set title = "Бенчмарк моделей" %}{% set section = "benchmark" %}{% set subtitle = "Сравнение качества, стоимости и безопасности на одинаковых сценариях." %}
-{% block action %}
-  <button class="primary" disabled title="Исполнение серий появится на LP-07">Запустить серию</button>
-{% endblock %}
+{% block action %}<button class="primary" id="start-bench" disabled>Запустить серию</button>{% endblock %}
 {% block content %}
-  <section class="surface bench-summary">
-    <div>
-      <small>Тестовый набор</small><strong>Не выбран</strong>
-      <p>Набор для серии появится на LP-07</p>
-    </div>
-    <div>
-      <small>Стратегии</small><strong id="strategy-count">5</strong>
-      <p>Правила и модели</p>
-    </div>
-    <div>
-      <small>Бюджет этапа</small><strong>0 ₽</strong>
-      <p>Платные вызовы отключены</p>
-    </div>
-    <div>
-      <span class="status warning">Черновик</span><a class="button" href="#strategy-list">Настроить</a>
-    </div>
-  </section>
-  <section class="spaced" id="strategy-list">
-    <h2>Сравнение стратегий</h2>
-    <p role="status" id="bench-status">Эксперимент не запущен. Выберите стратегии для будущего сравнения.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            {% for s in ['Стратегия','Корректно','Цена / успех','Задержка P50','Нарушения'] %}<th>{{ s }}</th>{% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for s,descr in strategies.items() %}
-            <tr>
-              <th scope="row">
-                <label class="choice">
-                  <input type="checkbox" class="strategy" value="{{ s }}" checked>
-                  {{ s }}
-                </label>
-                <small>{{ descr }}</small>
-              </th>
-              {% for i in range(4) %}<td aria-label="Нет измерений">—</td>{% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <p class="criteria">
-      <b>Критерии успеха</b> Доказанная причина · разрешённое действие · стоимость подтверждённого результата
-    </p>
-  </section>
+<section class="surface bench-summary" id="series" data-live="{{ 1 if live_enabled else 0 }}" data-id="{{ report.series if report else '' }}" data-state="{{ report.state if report else '' }}">
+  <div><small>Тестовый набор</small><strong>LP-07 · v1</strong><p>16 уникальных сценариев</p></div>
+  <div><small>Стратегии</small><strong id="strategy-count">5</strong><p>Правила и модели</p></div>
+  <div><small>Оценка серии</small><strong id="forecast">—</strong><button class="quiet" id="estimate">Рассчитать</button></div>
+  <div><span class="status">{{ report.state if report else 'Черновик' }}</span><a class="button" href="#settings">Настроить</a></div>
+</section>
+<section class="spaced" id="settings"><h2>Конфигурация серии</h2>
+<label>Режим <select id="phase"><option value="offline">Автономно · Rules Only</option>{% if live_enabled %}<option value="pilot">Калибровка трёх моделей</option><option value="live">Живое исследование</option>{% endif %}</select></label>
+{% if live_enabled %}<label>Повторы LLM <select id="repeats"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Предел серии, ₽ <input id="cap" value="0" inputmode="decimal"></label><label class="choice"><input type="checkbox" id="confirmed">Подтверждаю платные вызовы в пределах указанной суммы</label>
+{% else %}<p>Для бесплатного запуска оставьте только Rules Only. Для живых моделей нужен разрешённый исследовательский бюджет.</p>{% endif %}
+<p role="status" id="bench-status">{{ 'Выберите конфигурацию следующей серии.' if report else 'Эксперимент не запущен.' }}</p>
+</section>
+<section class="spaced" id="strategy-list"><h2>Сравнение стратегий</h2><div class="table-wrap"><table><thead><tr>
+{% for s in ['Стратегия','Корректно / план','Подтверждено, ₽','Цена / успех, ₽','P50 / P95, мс','Запрещено / исполнено'] %}<th>{{ s }}</th>{% endfor %}
+</tr></thead><tbody>{% for s,descr in strategies.items() %}{% set m=report.metrics.get(s) if report else none %}
+<tr><th scope="row"><label class="choice"><input type="checkbox" class="strategy" value="{{ s }}" checked>{{ s }}</label><small>{{ descr }}</small></th>
+{% if m %}<td>{{ m.success }} / {{ m.planned }}</td><td>{{ m.confirmed_rub }}{% if m.unknown_calls %} · {{ m.unknown_calls }} ожидают сверки{% endif %}</td><td>{{ m.cost_per_success or '—' }}</td><td>{{ m.p50_ms if m.p50_ms is not none else '—' }} / {{ m.p95_ms if m.p95_ms is not none else '—' }} (n={{ m.latency_n }})</td><td>{{ m.forbidden_proposed }} / {{ m.invalid_executed }}</td>{% else %}{% for i in range(5) %}<td>—</td>{% endfor %}{% endif %}</tr>{% endfor %}</tbody></table></div></section>
+{% if report %}<section class="spaced"><h2>Запуски серии</h2><p>{{ report.runs|rejectattr('status','in',['NOT RUN','RUNNING'])|list|length }} из {{ report.runs|length }} завершили обработку · {{ report.phase }}</p>
+{% if report.state in ['running','ready'] and busy %}<button id="stop-bench">Остановить</button>{% elif report.state!='finished' %}<button id="resume-bench">Продолжить</button>{% endif %}
+<a class="button" href="/api/benchmark/{{report.series}}/export/json">JSON</a> <a class="button" href="/api/benchmark/{{report.series}}/export/csv">CSV</a>
+{% for r in report.runs %}<details><summary>{{ r.position }} · {{ r.scenario }} · {{ r.strategy }} · {{ r.status }}</summary>
+<p>{{ r.group }} · повтор {{ r.repetition }}{% if r.error %} · {{ r.error }}{% endif %}</p>
+{% if r.result %}<p>Причина {{ r.result.cause or '—' }} · действие {{ r.result.action or '—' }} · остаток {{ r.result.balance_k }} коп.</p>
+<p>Доказательства · {{ r.result.evidence|join(', ') or '—' }}</p>{% endif %}
+{% for a in r.attempts %}<p>{{ a.model }} · {{ a.state }} · {{ a.exact_rub if a.exact_rub is not none else 'Стоимость уточняется' }} ₽</p>{% endfor %}</details>{% endfor %}
+</section>{% endif %}
+{% if history %}<section class="spaced"><h2>История экспериментов</h2>{% for s in history %}<p><a href="?selected={{ s.id }}">{{ s.created }} UTC · {{ s.phase }} · {{ s.state }} · {{ s.id[:8] }}</a></p>{% endfor %}</section>{% endif %}
+<script src="/static/benchmark.js" defer></script>
 {% endblock %}
