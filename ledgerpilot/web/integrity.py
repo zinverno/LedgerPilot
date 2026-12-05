@@ -102,7 +102,7 @@ def install_integrity(app, settings, gateway, templates):
 
     @router.post("/cases/{cid}/run")
     async def run(cid: int):
-        return await investigate(path, gateway, cid, RouterModel(settings))
+        return await investigate(path, gateway, cid, RouterModel(settings,gateway))
 
     @router.post("/cases/{cid}/verify")
     async def verify(cid: int):

@@ -1,15 +1,17 @@
 """One fixed text model and one priced endpoint. No retries of paid POST requests."""
 
+import hashlib
 import json
 from decimal import Decimal
 from time import monotonic
-from uuid import uuid4
 
 import httpx
 
-from ledgerpilot.ai_economics import finish, reserve
+from ledgerpilot.ai_economics import book
+from ledgerpilot.integrations.economics import generation_cost, spendable
 from ledgerpilot.integrations.providers import headers
-from ledgerpilot.ledger.db import migrate, transaction
+from ledgerpilot.integrations.yookassa import YooKassa
+from ledgerpilot.ledger.db import connection, transaction
 
 MODEL = "openai/gpt-4o-mini"
 BASE = "https://routerai.ru/api/v1"
@@ -19,18 +21,11 @@ CALL_RESERVE = "3"
 STAGE_NANORUB = 100_000_000_000
 
 
-def cost_nanorub(value):
-    cost = Decimal(str(value))
-    if not cost.is_finite() or cost < 0 or cost > 3:
-        raise ValueError("Стоимость вне резерва")
-    # Round upwards only for budget accounting; keep the exact provider value as well.
-    return int((cost * 10**9).to_integral_value(rounding="ROUND_CEILING"))
-
-
 class RouterModel:
     name = MODEL
 
-    def __init__(self, settings):
+    def __init__(self, settings, gateway=None):
+        self.gateway = gateway
         self.settings = settings
         self.budget = settings.ledgerpilot_investigator_budget_db
 
@@ -49,22 +44,7 @@ class RouterModel:
             timeout=10, transport=httpx.AsyncHTTPTransport(retries=2)
         ) as http:
             await self.verify_prices(http)
-        migrate(self.budget)
-        with transaction(self.budget) as db:
-            db.execute(
-                "INSERT INTO shops VALUES ('lp03','RouterAI LP-03',0) ON CONFLICT DO NOTHING"
-            )
-            db.execute(
-                "INSERT INTO budgets VALUES ('lp03',?) ON CONFLICT DO NOTHING",
-                (STAGE_NANORUB,),
-            )
-            if (
-                db.execute(
-                    "SELECT limit_nanorub FROM budgets WHERE shop_id='lp03'"
-                ).fetchone()[0]
-                != STAGE_NANORUB
-            ):
-                raise ValueError("Неверный предел LP-03")
+        book.initialize(self.budget)
 
     async def verify_prices(self, http):
         r = await http.get(f"{BASE}/models/{MODEL}/endpoints")
@@ -118,8 +98,68 @@ class RouterModel:
                 except (httpx.ConnectError, httpx.ConnectTimeout):
                     if attempt == 2:
                         raise
-            key = uuid4().hex
-            reserve(self.budget, "lp03", key, CALL_RESERVE)
+            provider = await spendable(http)
+            with connection(path, readonly=True) as db:
+                owner = db.execute(
+                    """SELECT r.shop_id,o.customer_id,o.id AS order_id,c.kind,c.digest,r.revision FROM investigation_runs r JOIN integrity_cases c
+                    ON (r.shop_id,r.case_id)=(c.shop_id,c.id) JOIN orders o ON (c.shop_id,c.order_id)=(o.shop_id,o.id)
+                    WHERE r.id=?""",
+                    (run,),
+                ).fetchone()
+            gateway = self.gateway or YooKassa(
+                self.settings.model_copy(update={"ledgerpilot_db": path})
+            )
+            if not owner or gateway.shop != owner["shop_id"]:
+                raise PermissionError("Не определён клиент расследования")
+            key = hashlib.sha256(
+                json.dumps([list(owner), payload], sort_keys=True).encode()
+            ).hexdigest()
+            with connection(self.budget, readonly=True) as db:
+                prior = db.execute(
+                    "SELECT * FROM econ_calls WHERE id=? AND stage='lp03'", (key,)
+                ).fetchone()
+            if prior:
+                with connection(path, readonly=True) as db:
+                    from ledgerpilot.payment_integrity.operations import bound
+
+                    bound(db, gateway)
+                if prior["state"] != "settled":
+                    if not prior["gen"] or not prior["result"]:
+                        raise ValueError("Исход запроса требует сверки")
+                    exact = await generation_cost(http, prior["gen"], MODEL)
+                    with transaction(self.budget) as db:
+                        book.settle(db, key, exact)
+                    with transaction(path) as db:
+                        db.execute(
+                            """UPDATE model_calls SET generation_id=?,prompt_tokens=?,completion_tokens=?,cost_nanorub=?,
+                          exact_cost_rub=?,latency_ms=?,status='billed' WHERE budget_key=? AND status='unknown'""",
+                            (
+                                prior["gen"],
+                                prior["input_tokens"],
+                                prior["output_tokens"],
+                                book.nano(exact),
+                                str(exact),
+                                prior["elapsed_ms"],
+                                key,
+                            ),
+                        )
+                return json.loads(prior["result"])
+            with transaction(self.budget) as db:
+                wallet = book.account(db, path, gateway, owner["customer_id"])
+                reserve = book.nano(CALL_RESERVE)
+                book.claim(
+                    db,
+                    stage="lp03",
+                    key=key,
+                    shop=gateway.shop,
+                    customer=owner["customer_id"],
+                    model=MODEL,
+                    estimate=reserve,
+                    provider=provider,
+                    available=wallet["available"],
+                    client_hold=reserve,
+                    reason="AI Investigator",
+                )
             with transaction(path) as db:
                 call = db.execute(
                     """INSERT INTO model_calls(run_id,model,reserved_nanorub,status,budget_key)
@@ -134,21 +174,23 @@ class RouterModel:
                 result = r.json(parse_float=Decimal)
                 gen = result["id"]
                 usage = result["usage"]
-                cost = usage.get("cost")
-                if cost is None:
-                    lookup = await http.get(BASE + "/generation", params={"id": gen})
-                    lookup.raise_for_status()
-                    meta = lookup.json(parse_float=Decimal)["data"]
-                    if meta["id"] != gen:
-                        raise ValueError("Несовпадение ID генерации")
-                    cost = meta["total_cost"]
-                nano = cost_nanorub(cost)
-                finish(
-                    self.budget,
-                    "lp03",
-                    key,
-                    actual_rubles=f"{nano // 10**9}.{nano % 10**9:09d}",
-                )
+                elapsed = round((monotonic() - started) * 1000)
+                with transaction(self.budget) as db:
+                    db.execute(
+                        "UPDATE econ_calls SET gen=?,state='metadata',valid=1,input_tokens=?,output_tokens=?,elapsed_ms=?,result=? WHERE id=?",
+                        (
+                            gen,
+                            usage["prompt_tokens"],
+                            usage["completion_tokens"],
+                            elapsed,
+                            json.dumps(result["choices"][0]["message"]),
+                            key,
+                        ),
+                    )
+                cost = await generation_cost(http, gen, MODEL)
+                with transaction(self.budget) as db:
+                    book.settle(db, key, cost)
+                nano = book.nano(cost)
                 with transaction(path) as db:
                     db.execute(
                         """UPDATE model_calls SET generation_id=?,prompt_tokens=?,completion_tokens=?,cost_nanorub=?,
@@ -165,6 +207,11 @@ class RouterModel:
                     )
                 return result["choices"][0]["message"]
             except Exception:
+                with transaction(self.budget) as db:
+                    db.execute(
+                        "UPDATE econ_calls SET state='unknown' WHERE id=? AND state='sending'",
+                        (key,),
+                    )
                 with transaction(path) as db:
                     db.execute(
                         "UPDATE model_calls SET generation_id=coalesce(generation_id,?),latency_ms=? WHERE id=?",

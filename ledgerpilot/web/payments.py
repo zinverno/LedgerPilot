@@ -1,4 +1,5 @@
 import sqlite3
+import httpx
 from ipaddress import ip_address
 from typing import Literal
 
@@ -60,7 +61,10 @@ def install(app, settings, templates):
         if request.url.path not in (
             "/payments",
             "/integrity",
-        ) and not request.url.path.startswith(("/api/payments", "/api/integrity")):
+            "/economics",
+        ) and not request.url.path.startswith(
+            ("/api/payments", "/api/integrity", "/api/economics")
+        ):
             return await call_next(request)
         try:
             local = request.client and ip_address(request.client.host).is_loopback
@@ -100,7 +104,7 @@ def install(app, settings, templates):
                 },
                 status_code=409,
             )
-        except (ExceptionGroup, TimeoutError):
+        except (ExceptionGroup, TimeoutError, httpx.HTTPError):
             return JSONResponse(
                 {"detail": "Чтение провайдера недоступно"}, status_code=503
             )
@@ -180,3 +184,6 @@ def install(app, settings, templates):
     from ledgerpilot.web.integrity import install_integrity
 
     install_integrity(app, settings, gateway, templates)
+    from ledgerpilot.web.economics import install_economics
+
+    install_economics(app, settings, gateway, templates)

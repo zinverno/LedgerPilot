@@ -1,0 +1,33 @@
+body { background-color: #f7f8fb; background-image: radial-gradient(ellipse at 38% 5%,#f0d7e5,transparent 54%),radial-gradient(ellipse at 84% 5%,#e0d6f5,transparent 50%); }
+[data-theme=dark] body { background: var(--bg); }
+:root { --panel: #ffffffa8; --quiet: #f3edfb; --line: #dedbe8; }
+:root[data-theme=dark] { --panel: #2b2638; --quiet: #3a304b; --line: #564d66; }
+nav { background: var(--panel); width: 6rem; }
+nav a[aria-current] { border-radius: .65rem; background: var(--quiet); padding: .5rem; }
+main { margin-left:6.5rem; padding-inline:clamp(1rem,3vw,3rem); }
+header strong { font-size:1.15rem; }
+header small { display:inline; font-weight:400; }
+main h1 { margin:2.4rem 0 0; }
+.subtitle { margin-bottom:.8rem; }
+.button, .balances a { background:var(--quiet); border-radius:.6rem; padding:.55rem .9rem; text-decoration:none; }
+.switcher { padding:.3rem 0; }
+.balances { display:grid; grid-template-columns: 1.4fr 1fr; gap:clamp(1rem,8vw,9rem); padding:1.4rem 0; }
+.balances h2,.task-grid small { font-size:.78rem; font-weight:500; text-transform:uppercase; letter-spacing:.04em; }
+.balance { display:block; font-size:clamp(1.7rem,3.8vw,3.4rem); line-height:1.2; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.balances p,.panel p { margin:.6rem 0 1rem; }
+progress { width:100%; height:.65rem; accent-color:#8167d6; }
+.panel,#new,#funding { background:var(--panel); padding:1.3rem; border-radius:1rem; margin:1.7rem 0; }
+.task-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+section p { max-width:80ch; }
+.task-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.table-wrap { overflow:auto; }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:.9rem; }
+td,th { padding:.7rem .4rem; border-bottom:1px solid var(--line); }
+th { font-weight:500; font-size:.8rem; }
+td details { padding:0; border:0; max-width:20rem; overflow-wrap:anywhere; }
+textarea { min-height:4rem; width:100%; font:inherit; }
+.wide { flex-basis:100%; }
+fieldset { border:1px solid var(--line); border-radius:.6rem; }
+fieldset label, label:has(input[type=checkbox]) { display:block; }
+#notice:empty { display:none; }
+@media(max-width:850px) { nav{width:auto;} main{margin:0;} .balances,.task-grid{grid-template-columns:1fr;gap:1rem;} }

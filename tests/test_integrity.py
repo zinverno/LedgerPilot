@@ -339,13 +339,30 @@ def test_paid_error_retains_shared_reserve_without_replay(
         routerai_api_key=SecretStr("offline"),
         ledgerpilot_investigator_budget_db=budget,
     )
-    model = RouterModel(s)
+    from ledgerpilot.payment_integrity.operations import order, issue
+    from ledgerpilot.payment_integrity.reconcile import reconcile
+    from test_payments import check
+
+    order(path, p, "allowance", "buyer", "5.00")
+    pid = asyncio.run(issue(path, p, "allowance", "allowance", confirmed=True))[
+        "provider_id"
+    ]
+    p.payments[pid]["status"] = "succeeded"
+    p.receipts.append(check("allowance-receipt", "payment", pid, 500))
+    asyncio.run(reconcile(path, p, "allowance"))
+    model = RouterModel(s, p)
     with pytest.raises(PermissionError):
         asyncio.run(model.preflight())
     s.ledgerpilot_lp03_approved = True
     sent = []
 
     def respond(request):
+        if request.url.path.endswith("/credits"):
+            return httpx.Response(200, json={"data": {"credits": 3000}})
+        if request.url.path.endswith("/key"):
+            return httpx.Response(
+                200, json={"data": {"disabled": False, "limit_remaining": 3000}}
+            )
         if request.method == "POST":
             sent.append(request.method)
             raise httpx.ReadTimeout("offline")

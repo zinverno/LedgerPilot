@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pydantic import SecretStr
 
-from ledgerpilot.config import Settings
+from ledgerpilot.config import PROJECT_BOOK, Settings
 
 ROUTER_KEYS = {"routerai_mcp_token", "routerai_api_key"}
 YOO_ENDPOINT = "https://mcp.yookassa.ru/hackathon"
@@ -43,6 +43,13 @@ def store_router_key(name: str, source: Path):
 
 def application_settings() -> Settings:
     settings = Settings()
+    if (
+        settings.ledgerpilot_investigator_budget_db.resolve() != PROJECT_BOOK.resolve()
+        or settings.ledgerpilot_db.resolve() == PROJECT_BOOK.resolve()
+    ):
+        raise ValueError(
+            "Для приложения требуется единый отдельный журнал бюджета проекта"
+        )
     for name in ("yookassa_mcp_token", *sorted(ROUTER_KEYS)):
         if getattr(settings, name).get_secret_value():
             continue
