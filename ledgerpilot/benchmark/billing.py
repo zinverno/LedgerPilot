@@ -81,7 +81,13 @@ class Paid:
                 await free_get(http, BASE + "/models/" + rate["model"] + "/endpoints"),
                 rate["model"],
             )
-            if fresh != rate:
+            # The product route adds a local estimate and explanation to the endpoint.
+            quoted_endpoint = {
+                k: v
+                for k, v in rate.items()
+                if k not in ("estimate", "charge_cap", "input_bound", "reason")
+            }
+            if fresh != quoted_endpoint:
                 raise BudgetStop("tariff_changed")
             room = await spendable(http)
             reserve = estimate(request, rate)

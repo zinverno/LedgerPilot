@@ -6,7 +6,7 @@ from fastapi import Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from ledgerpilot.benchmark.engine import create, forecast, stop, work, worker_busy
-from ledgerpilot.benchmark.protocol import MODELS
+from ledgerpilot.benchmark.protocol import CONFIG, MODELS
 from ledgerpilot.benchmark.results import csv_export, export, history
 from ledgerpilot.config import PROJECT_BOOK
 
@@ -53,6 +53,7 @@ def install_benchmark(app, settings, templates, labels):
             request,
             "benchmark.html",
             dict(
+                protocol_version=CONFIG["version"].removeprefix("lp07-"),
                 strategies=labels,
                 history=rows,
                 report=report,

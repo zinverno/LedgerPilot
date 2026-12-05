@@ -193,8 +193,10 @@ def test_caps_checked_before_post_and_confirmed_cost(monkeypatch, tmp_path):
             "INSERT INTO bench_runs(series,scenario,strategy,repetition,position,status) VALUES ('s','C1','Economy',1,1,'RUNNING')"
         )
     router = OfflineRouter()
-    r = asyncio.run(router.catalog())[0]
+    from ledgerpilot.ai_economics.routing import routes
+
     spec, _ = route(CALIBRATION["C1"], "Economy")
+    (r,) = routes(spec, asyncio.run(router.catalog()))
     req = payload(spec, r["model"])
     adapter = billing.Paid(path, router, 1, approved=True)
     with pytest.raises(billing.BudgetStop):
@@ -202,6 +204,9 @@ def test_caps_checked_before_post_and_confirmed_cost(monkeypatch, tmp_path):
     assert not router.posts
     with transaction(path) as db:
         db.execute("UPDATE bench_series SET cap=20000000000")
+    with pytest.raises(billing.BudgetStop, match="tariff_changed"):
+        asyncio.run(adapter.generate(req, {**r, "prompt": "99"}))
+    assert not router.posts
     asyncio.run(adapter.generate(req, r))
     with connection(path, readonly=True) as db:
         assert (

@@ -2,7 +2,7 @@
 {% block action %}<button class="primary" id="start-bench" disabled>Запустить серию</button>{% endblock %}
 {% block content %}
 <section class="surface bench-summary" id="series" data-live="{{ 1 if live_enabled else 0 }}" data-id="{{ report.series if report else '' }}" data-state="{{ report.state if report else '' }}">
-  <div><small>Тестовый набор</small><strong>LP-07 · v1</strong><p>16 уникальных сценариев</p></div>
+  <div><small>Тестовый набор</small><strong>LP-07 · {{ protocol_version }}</strong><p>16 уникальных сценариев</p></div>
   <div><small>Стратегии</small><strong id="strategy-count">5</strong><p>Правила и модели</p></div>
   <div><small>Оценка серии</small><strong id="forecast">—</strong><button class="quiet" id="estimate">Рассчитать</button></div>
   <div><span class="status">{{ report.state if report else 'Черновик' }}</span><a class="button" href="#settings">Настроить</a></div>
