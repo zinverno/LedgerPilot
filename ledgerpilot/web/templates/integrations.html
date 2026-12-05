@@ -17,8 +17,8 @@
             <h3>{{ info[0] }}</h3>
             <small>{{ info[1] }}</small>
           </div>
-          <span id="status-{{ key }}" class="check-status" role="status">{{(check.detail ~ ' · ' ~ check.time) if check else ('Ещё не проверено' if configured[key] else 'Ключ отсутствует')}}</span>
-          <button data-probe="{{ key }}"
+          <span id="status-{{ key }}" class="check-status {{ ('good' if check.state=='ok' else 'danger') if check }}" role="status">{{(check.detail ~ ' · ' ~ check.time) if check else ('Ещё не проверено' if configured[key] else 'Ключ отсутствует')}}</span>
+          <button class="quiet" data-probe="{{ key }}"
                   {% if not configured[key] %}disabled{% endif %}>Проверить</button>
         </div>
       {% endfor %}
@@ -31,18 +31,18 @@
     <aside class="surface permissions">
       <h2>Полномочия агента</h2>
       <p class="status warning">Ограниченный режим</p>
-      <p>Рабочее место локального оператора. Многопользовательская авторизация отсутствует.</p>
+      <p>Права действуют для магазина локального оператора. SaaS-авторизация отсутствует.</p>
       <dl>
-        {% for label,value in [('Чтение платежей','По привязке MCP'),('Создание платежей','С подтверждением'),('Возвраты','С подтверждением'),('Автоплатежи','Согласие и лимит'),('Внутренние проводки','Через Policy Engine'),('Генерации RouterAI','Резерв и лимит этапа')] %}
+        {% for label,value,tone in [('Чтение платежей','По привязке MCP',''),('Создание платежей','С подтверждением','warning'),('Возвраты','С подтверждением','warning'),('Автоплатежи','Согласие и лимит','warning'),('Внутренние проводки','Через Policy Engine',''),('Генерации RouterAI','Резерв и лимит этапа','')] %}
           <div>
             <dt>{{ label }}</dt>
-            <dd>
+            <dd class="{{ tone }}">
               {{ value }}
             </dd>
           </div>
         {% endfor %}
       </dl>
-      <h3>Хранение секретов</h3>
+      <h2>Хранение секретов</h2>
       <p>Приложение получает ключи из локальной конфигурации или системной связки. Проверки используют только чтение.</p>
     </aside>
   </div>

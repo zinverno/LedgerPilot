@@ -24,15 +24,15 @@
               {% endfor %}
             </select>
           </label>
-          <button>Открыть</button>
+          <button class="quiet compact">Открыть</button>
+          {% if w %}<small>Оплачено {{ from_kopecks(w.paid_k) }} ₽ · возвраты {{ from_kopecks(w.refund_k) }} ₽</small>{% endif %}
         </form>
       {% endif %}
       {% if w %}
-        <p>Оплачено {{ from_kopecks(w.paid_k) }} ₽ · возвраты {{ from_kopecks(w.refund_k) }} ₽</p>
         <progress aria-label="Доступная часть оплаченного лимита"
                   max="{{ [1,w.paid_k*10000000]|max }}"
                   value="{{ [0,w.available]|max }}"></progress>
-        <p>Обязательства {{ rub(w.liability) }} ₽ · резерв клиента {{ rub(w.held) }} ₽</p>
+        <div class="between balance-breakdown"><small>Обязательства {{ rub(w.liability) }} ₽</small><small>Резерв клиента {{ rub(w.held) }} ₽</small></div>
         <a class="button" href="#funding">Пополнить внутренний лимит</a>
       {% endif %}
     </section>
@@ -43,8 +43,8 @@
         RouterAI · отдельный счёт
         {% if prices.when %}· {{ prices.when }}{% endif %}
       </p>
-      <button data-route="refresh">Обновить баланс и каталог</button>
-      <button data-route="provider-link">Ссылка RouterAI</button>
+      <button class="quiet compact" data-route="refresh">Обновить баланс и каталог</button>
+      <button class="quiet compact" data-route="provider-link">Ссылка RouterAI</button>
       <p id="provider-link"></p>
     </section>
   </div>

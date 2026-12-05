@@ -71,16 +71,17 @@ document.addEventListener("click", (event) => {
   async function probe(b) {
     await ConsoleUI.perform(b, async () => {
       const out = document.getElementById("status-" + b.dataset.probe);
+      out.className = "check-status";
       out.textContent = "Проверяется…";
       try {
         const r = await ConsoleUI.post(
           "/api/integrations/" + b.dataset.probe + "/check",
         );
         out.textContent = r.detail + " · " + r.time;
-        out.className = r.state === "ok" ? "good" : "danger";
+        out.classList.add(r.state === "ok" ? "good" : "danger");
       } catch {
         out.textContent = "Ошибка подключения";
-        out.className = "danger";
+        out.classList.add("danger");
       }
     });
   }

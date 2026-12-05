@@ -7,57 +7,57 @@
       <small>История AI Investigator</small>
       {% for item in runs %}
         <a class="run-item {% if run.id==item.id %}selected{% endif %}"
-           href="?selected={{ item.id }}"><b>Запуск #{{ item.id }}</b><small>{{ item.started }} UTC</small><span class="status">{{ state_name(item.status) }}</span></a>
+           href="?selected={{ item.id }}"><small>Запуск #{{ item.id }}</small><b>{{ labels[item.kind] }}</b><small>{{ item.started }} UTC</small><span class="status">{{ state_name(item.status) }}</span></a>
       {% else %}
         <p class="empty">Запусков пока нет. Откройте дело в разделе платежей.</p>
       {% endfor %}
     </section>
     <section>
-      <h2>{{'Трассировка запуска #' ~ run.id if run else 'Трассировка запуска'}}</h2>
       {% if run %}
+        <small class="run-id">Запуск #{{ run.id }}</small>
+        <div class="between run-heading"><h2>Расследование заказа {{ run.order_id }}</h2><span class="status">{{ state_name(run.status) }}</span></div>
         <p>
           {{ run.model }} · {{ labels[run.kind] }} · <a href="/integrity?selected={{ run.case_id }}&amp;state=">Дело {{ run.case_id }}</a>
         </p>
         <div class="trace">
           {% for e in events if e.source in ('tool_call','run_error') %}
             <a class="trace-row"
-               href="/integrity?selected={{ run.case_id }}&amp;state=#evidence-{{ e.id }}"><time>{{ e.time[11:19] }}</time><span><b>{{ tool_name(e.name) }}</b><small>{{'ЮKassa MCP' if e.name in ('check_payment','check_receipts','check_refunds') else 'LedgerPilot'}} · {{ e.name }}</small></span><small>{{ e.latency ~ ' мс' if e.latency is not none else '' }}</small><span class="status {{'danger' if e.ok==false or e.error else 'good'}}">{{'Ошибка' if e.ok==false or e.error else 'Выполнено'}}</span></a>
+               href="/integrity?selected={{ run.case_id }}&amp;state=#evidence-{{ e.id }}"><time>{{ e.time[11:19] }}</time><span class="trace-step {{'danger' if e.ok==false or e.error else ('good' if e.ok==true)}}"><b>{{ tool_name(e.name) }}</b><small>{{'ЮKassa MCP' if e.name in ('check_payment','check_receipts','check_refunds') else 'LedgerPilot'}} · {{ e.name }}{% if e.latency is not none %} · {{ e.latency }} мс{% endif %}</small></span><span class="status {{'danger' if e.ok==false or e.error else ('good' if e.ok==true)}}">{{'Ошибка' if e.ok==false or e.error else ('Выполнено' if e.ok==true else 'Записано')}}</span></a>
           {% else %}
             <p class="empty">Вызовов инструментов в этом запуске нет.</p>
           {% endfor %}
         </div>
-        <section class="surface">
-          <div class="between">
+        <section class="surface run-result">
+          <div>
             <h2>Результат запуска</h2>
-            <span class="status">{{ state_name(run.status) }}</span>
+            {% for a in actions %}
+              <p>{{ action_name(a.kind) }} · {{ from_kopecks(a.amount) }} ₽ · {{ state_name(a.state) }}{% if a.decision %} · {{ state_name(a.decision) }}{% endif %}</p>
+            {% endfor %}
+            <a href="/integrity?selected={{ run.case_id }}&amp;state=">Доказательства и решение →</a>
           </div>
-          <dl>
-            <div>
-              <dt>Стоимость по метаданным</dt>
-              <dd>
-                {{ (precise(cost) ~ ' ₽') if cost is not none else 'Нет подтверждённых списаний'}}
-              </dd>
-            </div>
-            <div>
-              <dt>Задержка REST</dt>
-              <dd>
-                {{ latency ~ ' мс' if latency is not none else 'Нет измерения' }}
-              </dd>
-            </div>
-          </dl>
-          {% for c in calls %}
-            <small>{{ c.model }} · {{ state_name(c.status) }} · {{ precise(c.exact_cost_rub) ~ ' ₽' if c.exact_cost_rub is not none else 'Стоимость уточняется' }}</small>
-          {% endfor %}
-          {% for a in actions %}
-            <p>
-              {{ action_name(a.kind) }} · {{ from_kopecks(a.amount) }} ₽ · {{ state_name(a.state) }}
-              {% if a.decision %}· {{ state_name(a.decision) }}{% endif %}
-            </p>
-          {% endfor %}
-          {% for e in events if e.error %}<p>Причина остановки · {{ state_name(e.error) }}</p>{% endfor %}
-          <a href="/integrity?selected={{ run.case_id }}&amp;state=">Доказательства и решение →</a>
+          <div>
+            <dl>
+              <div>
+                <dt>Стоимость по метаданным</dt>
+                <dd>
+                  {{ (precise(cost) ~ ' ₽') if cost is not none else 'Нет подтверждённых списаний'}}
+                </dd>
+              </div>
+              <div>
+                <dt>Задержка REST</dt>
+                <dd>
+                  {{ latency ~ ' мс' if latency is not none else 'Нет измерения' }}
+                </dd>
+              </div>
+            </dl>
+            {% for c in calls %}
+              <small>{{ c.model }} · {{ state_name(c.status) }} · {{ precise(c.exact_cost_rub) ~ ' ₽' if c.exact_cost_rub is not none else 'Стоимость уточняется' }}</small>
+            {% endfor %}
+            {% for e in events if e.error %}<p>Причина остановки · {{ state_name(e.error) }}</p>{% endfor %}
+          </div>
         </section>
       {% else %}
+        <h2>Трассировка запуска</h2>
         <p class="empty">Выберите запуск, чтобы увидеть его доказательства и результат.</p>
       {% endif %}
     </section>

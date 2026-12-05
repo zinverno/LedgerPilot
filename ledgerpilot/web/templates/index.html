@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 {% set section = "overview" %}{% set title = "Операционный центр" %}{% set subtitle = "Поступления, обязательства и вычисления под контролем агента." %}
+{% macro transaction(op) %}
+  {% if op.kind=='generation' %}
+    <a class="row transaction"
+       href="{{ '/economics?customer=' ~ op.customer|urlencode ~ '&selected=' ~ op.task|urlencode if op.task else '/journal' }}"><span class="glyph">↘</span><span>Расход на вычисления<small>RouterAI · {{ op.model }}</small></span><b>−{{ precise(op.exact_rub) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
+  {% else %}
+    <a class="row transaction"
+       href="/payments?order={{ op.order_id|urlencode }}"><span class="glyph">{{'↗' if op.kind=='credit' else '↙'}}</span><span>{{'Начислен внутренний лимит' if op.kind=='credit' else 'Отражён возврат'}}<small>ЮKassa · {{ op.order_id|truncate(25,true) }}</small></span><b>{{ from_kopecks(op.delta_kopecks) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
+  {% endif %}
+{% endmacro %}
 {% block action %}<button class="primary" data-scan>Запустить сверку</button>{% endblock %}
 {% block content %}
   <div class="output" role="status" id="feedback"></div>
@@ -19,7 +28,7 @@
             </label>
             <button class="quiet compact">Показать</button>
           </form>
-          <strong class="hero">{{ from_kopecks(paid) }} ₽</strong><small class="good">По подтверждённым платежам</small>
+          <strong class="hero">{{ from_kopecks(paid) }} ₽</strong><small class="status good">По подтверждённым платежам</small>
         </div>
         <div>
           <p>AI-себестоимость</p>
@@ -50,11 +59,11 @@
     <aside class="surface">
       <div class="between">
         <h2>Требуют внимания</h2>
-        <b>{{ cases|length + attention|length }}</b>
+        <b class="attention-count" aria-label="Количество записей">{{ cases|length + attention|length }}</b>
       </div>
       <small>Открытые расхождения и AI-задачи</small>
       {% for c in cases[:3] %}
-        <a class="row" href="/integrity?selected={{ c.id }}"><span class="glyph warm">!</span><span>{{ labels[c.kind] }}<small>Дело {{ c.id }} · под проверкой</small></span><b>{{ from_kopecks(c.impact) }} ₽</b></a>
+        <a class="row" href="/integrity?selected={{ c.id }}"><span class="glyph warm" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span><span>{{ labels[c.kind] }}<small>Дело {{ c.id }} · под проверкой</small></span><b>{{ from_kopecks(c.impact) }} ₽</b></a>
       {% endfor %}
       {% for t in attention[:3] %}
         <a class="row"
@@ -69,17 +78,16 @@
         <a href="/payments">Все операции →</a>
       </div>
       <small>По времени записи в реестр</small>
-      {% for op in recent %}
-        {% if op.kind=='generation' %}
-          <a class="row transaction"
-             href="{{ '/economics?customer=' ~ op.customer|urlencode ~ '&selected=' ~ op.task|urlencode if op.task else '/journal' }}"><span class="glyph">↘</span><span>Расход на вычисления<small>RouterAI · {{ op.model }}</small></span><b>−{{ precise(op.exact_rub) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
-        {% else %}
-          <a class="row transaction"
-             href="/payments?order={{ op.order_id|urlencode }}"><span class="glyph">{{'↗' if op.kind=='credit' else '↙'}}</span><span>{{'Начислен внутренний лимит' if op.kind=='credit' else 'Отражён возврат'}}<small>ЮKassa · {{ op.order_id|truncate(25,true) }}</small></span><b>{{ from_kopecks(op.delta_kopecks) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
-        {% endif %}
+      {% for op in recent[:4] %}
+        {{ transaction(op) }}
       {% else %}
         <p class="empty">Проводок пока нет.</p>
       {% endfor %}
+      {% if recent|length > 4 %}
+        <details><summary>Ещё операций · {{ recent|length - 4 }}</summary>
+          {% for op in recent[4:] %}{{ transaction(op) }}{% endfor %}
+        </details>
+      {% endif %}
     </section>
     <section class="wallet">
       <h2>Экономика AI</h2>
@@ -99,7 +107,11 @@
         <strong class="balance">{{ from_nanos(w.available,2) }} ₽</strong><progress aria-label="Доступный лимит"
           max="{{[1,w.paid_k*10000000]|max}}"
           value="{{[0,w.available]|max}}"></progress><small>Из {{ from_kopecks(w.paid_k) }} ₽ тестового лимита</small>
-        <dl>
+      {% else %}
+        <p>Клиентов с внутренним счётом пока нет.</p>
+      {% endif %}
+      <dl>
+        {% if w %}
           <div>
             <dt>Резерв</dt>
             <dd>
@@ -112,11 +124,7 @@
               {{ precise(w.cost) }} ₽
             </dd>
           </div>
-        </dl>
-      {% else %}
-        <p>Клиентов с внутренним счётом пока нет.</p>
-      {% endif %}
-      <dl>
+        {% endif %}
         <div>
           <dt>Баланс RouterAI</dt>
           <dd>

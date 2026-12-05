@@ -45,9 +45,15 @@ def exercise(base, output):
             assert line.evaluate(
                 "(e) => [e.points.numberOfItems, e.getBBox().width, e.getBBox().height]"
             ) == [days, 690, 105]
+        more = page.locator("details").filter(has=page.locator(".transaction"))
+        expect(page.locator(".transaction:visible")).to_have_count(4)
+        more.locator("summary").click()
+        expect(more.locator(".transaction").first).to_be_visible()
+        more.locator("summary").click()
         # Refresh the local provider fixture before capturing its independent balance.
         visit(SCREENS["economics"])
         page.get_by_role("button", name="Обновить баланс и каталог").click()
+        expect(page.locator("#notice")).to_have_text("Баланс и каталог обновлены")
         expect(page.locator(".balances section").nth(1)).to_contain_text("3 000")
         visit(SCREENS["integrations"])
         page.get_by_role("button", name="Проверить подключения").click()
