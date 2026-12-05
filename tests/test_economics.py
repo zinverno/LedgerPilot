@@ -673,6 +673,14 @@ def test_investigator_reads_metadata_and_reuses_paid_round_across_copy(
             book.account(db, svc.source, svc.gateway, "buyer")["available"]
             == 500 * book.NANO - 123456790
         )
+    # Restart between the budget commit and the shop journal update.
+    with transaction(svc.source) as db:
+        db.execute("UPDATE model_calls SET status='unknown',exact_cost_rub=NULL WHERE run_id=?", (rid,))
+    assert run(model.complete(svc.source, rid, [], [])) == {"content": "ok"}
+    with connection(svc.source, readonly=True) as db:
+        assert db.execute("SELECT status,exact_cost_rub FROM model_calls WHERE run_id=?", (rid,)).fetchone()[:] == (
+            "billed", "0.123456789012"
+        )
     assert sent == ["paid"]
 
 

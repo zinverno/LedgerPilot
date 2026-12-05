@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ledgerpilot.ai_economics.book import KOPECK, account
+from ledgerpilot.ledger.checkpoint import project_checkpoint
 from ledgerpilot.ledger.db import connection, transaction
 from ledgerpilot.ledger.money import format_rubles
 from ledgerpilot.payment_integrity.operations import (
@@ -44,6 +45,7 @@ def configure(service, customer, *, threshold_k, single_k, total_k, autopay, sou
             )
             with connection(path, readonly=True) as src:
                 saved_method(src, shop, source, customer, 1)
+        project_checkpoint(db, renew=True)
         db.execute(
             """UPDATE econ_accounts SET threshold_k=?,single_k=?,total_k=?,autopay=?,mandate_payment=?,version=version+1
                       WHERE shop=? AND customer=?""",
@@ -186,6 +188,7 @@ async def authorize(service, tid, fid, *, amount_k, kind, version, email, confir
             raise ValueError("Изменился остаток клиента")
         receipt(amount_k, email)
         if not retry:
+            project_checkpoint(db, renew=True)
             db.execute("UPDATE econ_funding SET state='authorized' WHERE id=?", (fid,))
             db.execute(
                 "INSERT INTO audit_events(shop_id,action,object_id) VALUES ('lp04',?,?)",

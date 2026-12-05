@@ -3,6 +3,7 @@
 from contextlib import nullcontext
 
 from ledgerpilot.integrations.yookassa import pages
+from ledgerpilot.ledger.checkpoint import advance
 from ledgerpilot.ledger.db import connection, transaction
 
 from . import post_credit
@@ -248,6 +249,7 @@ async def _reconcile(path, gateway, key, guard):
                     "INSERT INTO refund_debits VALUES (?,?,?,?) ON CONFLICT(shop_id,refund_id) DO NOTHING",
                     (shop, r["id"], pid, r["amount_kopecks"]),
                 ).rowcount:
+                    advance(db, shop)
                     audit(db, shop, "refund.debit", r["id"])
         balance = db.execute(
             "SELECT coalesce(sum(delta_kopecks),0) FROM internal_ledger WHERE shop_id=? AND customer_id=?",

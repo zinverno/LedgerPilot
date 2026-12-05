@@ -16,7 +16,7 @@ SCREENS = {
 }
 
 
-def exercise(base, output):
+def exercise(base, output, *, demo=False):
     if urlparse(base).hostname not in ("127.0.0.1", "localhost"):
         raise ValueError("Требуется локальная фикстура")
     with sync_playwright() as pw:
@@ -28,8 +28,19 @@ def exercise(base, output):
         )
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        if demo:
+            page.on(
+                "request",
+                lambda r: (
+                    errors.append("Внешний запрос в демо")
+                    if urlparse(r.url).hostname not in ("127.0.0.1", "localhost")
+                    else None
+                ),
+            )
         page.goto(base)
-        expect(page.locator(".mode")).to_have_text("Синтетическая фикстура")
+        expect(page.locator(".mode")).to_have_text(
+            "Демо · синтетические данные" if demo else "Синтетическая фикстура"
+        )
         print("Chromium", browser.version, flush=True)
         nav = page.get_by_role("navigation", name="Основная навигация")
 
@@ -122,8 +133,14 @@ def exercise(base, output):
         page.locator("#checkout input[name=email]").fill("fixture@example.invalid")
         page.locator("#checkout input[name=confirmed]").check()
         page.get_by_role("button", name="Получить ссылку", exact=True).click()
-        expect(page.get_by_role("link", name="Платёжная ссылка")).to_be_visible()
         expect(page.locator("#checkout")).to_have_count(0)
+        if demo:
+            expect(page.get_by_role("link", name="Платёжная ссылка")).to_have_count(0)
+            page.get_by_role("button", name="Проверить статус и чек").click()
+            expect(page.locator("#feedback")).to_contain_text("verified")
+            expect(page.locator("aside")).to_contain_text("Начисление · 7,50 ₽")
+        else:
+            expect(page.get_by_role("link", name="Платёжная ссылка")).to_be_visible()
         visit("Журнал")
         expect(page.locator(".trace-row")).not_to_have_count(0)
         expect(page.locator(".journal-grid")).to_contain_text("Исполнено")
@@ -135,7 +152,9 @@ def exercise(base, output):
             page.get_by_role("button", name="Открыть", exact=True).click()
             expect(page.locator("main")).to_have_attribute("data-customer", cust)
             new_key = page.locator("#create").get_attribute("data-key")
-            page.locator("#create textarea").fill("Синтетический запрос о возврате")
+            page.locator("#create textarea").fill(
+                "Синтетический запрос о возврате: refund"
+            )
             page.locator("#create [name=markup]").fill("12")
             page.get_by_role("button", name="Создать задачу", exact=True).click()
             expect(page.locator("main")).to_have_attribute("data-task", new_key)
@@ -151,6 +170,13 @@ def exercise(base, output):
                 ).to_have_count(0)
                 page.get_by_role("button", name="Подготовить предложение").click()
                 expect(page.locator("#funding .authorize")).to_be_visible()
+            elif demo:
+                page.once("dialog", lambda dialog: dialog.accept())
+                page.get_by_role("button", name="Выполнить в пределах лимита").click()
+                expect(page.locator(".task-panel .status")).to_have_text("Выполнено")
+                visit("Журнал")
+                expect(page.locator('a[href*="' + new_key + '"]')).to_have_count(1)
+                visit("Экономика AI")
         visit("Бенчмарк")
         page.get_by_label("Premium", exact=True).uncheck()
         page.reload()
@@ -162,7 +188,7 @@ def exercise(base, output):
         expect(page.locator("#content")).to_be_focused()
         assert not errors, errors
         print(
-            "PASS • 12 captures, 24 responsive checks, policy, checkout receipt, journal, economics, funding, connectors, keyboard"
+            "PASS • 6 screens × 2 themes, 24 responsive checks, policy, checkout receipt, journal, economics, funding, connectors, keyboard"
         )
         browser.close()
 
@@ -171,7 +197,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:18505")
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--demo", action="store_true", help="Проверить интерактивный автономный режим"
+    )
     args = parser.parse_args()
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
-    exercise(args.base, args.output)
+    exercise(args.base, args.output, demo=args.demo)

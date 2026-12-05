@@ -62,4 +62,13 @@
       {% endif %}
     </section>
   </div>
+  {% if generations %}
+    <details class="spaced" id="generations">
+      <summary>Последние вызовы моделей по AI-задачам</summary>
+      {% for g in generations %}
+        <p><a href="/economics?customer={{ g.customer|urlencode }}&amp;selected={{ g.task|urlencode }}">{{ g.task }}</a>
+          · {{ g.model }} · {{ state_name(g.state) }} · {{ precise(g.exact_rub) ~ ' ₽' if g.exact_rub is not none else 'Ожидает сверки' }}</p>
+      {% endfor %}
+    </details>
+  {% endif %}
 {% endblock %}

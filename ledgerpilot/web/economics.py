@@ -216,8 +216,10 @@ def install_economics(app, settings, gateway, templates):
         return last
 
     @api.post("/provider-link")
-    async def link():
+    async def link(request: Request):
         allowed()
+        if getattr(request.app.state, "offline_demo", False):
+            raise PermissionError("В деморежиме внешнее пополнение отключено")
         return {"url": await router.top_up_link()}
 
     @api.post("/tasks")

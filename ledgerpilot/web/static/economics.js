@@ -14,7 +14,7 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   if (
     button.dataset.taskRoute === "run" &&
-    !window.confirm("Выполнить платную задачу в пределах показанного резерва?")
+    !window.confirm(main.dataset.demo ? "Выполнить задачу на локальной фикстуре?" : "Выполнить платную задачу в пределах показанного резерва?")
   )
     return;
   perform(button, async () => {

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% set title = "Экономика AI" %}{% set section = "economics" %}{% set subtitle = "Деньги на вычисления, выбор модели и стоимость каждого результата." %}
-{% block main_attrs %}data-customer="{{ customer }}" data-task="{{ t.id if t else '' }}"{% endblock %}
+{% block main_attrs %}data-customer="{{ customer }}" {% if request.app.state.offline_demo %}data-demo="1" {% endif %} data-task="{{ t.id if t else '' }}"{% endblock %}
 {% block action %}
   {% if w %}<a class="button" href="#new">Новая AI-задача</a>{% endif %}
 {% endblock %}
@@ -44,7 +44,7 @@
         {% if prices.when %}· {{ prices.when }}{% endif %}
       </p>
       <button class="quiet compact" data-route="refresh">Обновить баланс и каталог</button>
-      <button class="quiet compact" data-route="provider-link">Ссылка RouterAI</button>
+      <button class="quiet compact" data-route="provider-link" {% if request.app.state.offline_demo %}disabled title="В деморежиме внешнее пополнение отключено"{% endif %}>Ссылка RouterAI</button>
       <p id="provider-link"></p>
     </section>
   </div>
@@ -296,7 +296,7 @@
     {% endif %}
     {% if w %}
       <p>
-        Моделирование на тестовых поступлениях клиента · доход {{ rub(w.revenue) }} ₽ · реальная себестоимость {{ w.cost }} ₽ · маржа {{ w.margin }} ₽ · маржинальность {{ display(w.margin_pct,2) ~ ' %' if w.margin_pct is not none else '—' }}.
+        Моделирование на тестовых поступлениях клиента · доход {{ rub(w.revenue) }} ₽ · {{ 'себестоимость на фикстуре' if request.app.state.offline_demo else 'реальная себестоимость' }} {{ w.cost }} ₽ · маржа {{ w.margin }} ₽ · маржинальность {{ display(w.margin_pct,2) ~ ' %' if w.margin_pct is not none else '—' }}.
       </p>
     {% endif %}
   </section>

@@ -4,13 +4,13 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 MIGRATIONS = Path(__file__).with_name("migrations")
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 @contextmanager
 def connection(path: Path, *, readonly: bool = False):
-    target = path.resolve().as_uri() + "?mode=ro" if readonly else path
-    with closing(sqlite3.connect(target, uri=readonly, isolation_level=None, timeout=10)) as db:
+    target = path.resolve().as_uri() + ("?mode=ro" if readonly else "?mode=rwc")
+    with closing(sqlite3.connect(target, uri=True, isolation_level=None, timeout=10)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         yield db

@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 from ledgerpilot.integrations.yookassa import YooKassa
+from ledgerpilot.ledger.checkpoint import RestoreMismatch
 from ledgerpilot.ledger.db import connection
 from ledgerpilot.ledger.money import format_rubles
 from ledgerpilot.payment_integrity.operations import (
@@ -124,6 +125,10 @@ def install(app, settings, templates):
             return error("Нет привязки магазина, согласия или разрешённого лимита", 403)
         except KeyError:
             return error("Объект не найден", 404)
+        except RestoreMismatch:
+            return error("Проводки и журнал бюджета требуют сверки после восстановления", 409)
+        except sqlite3.OperationalError:
+            return error("Финансовая база недоступна для операции", 503)
         except (ValueError, sqlite3.IntegrityError):
             return error(
                 "Проверьте данные операции, её состояние и соответствие реестру", 409

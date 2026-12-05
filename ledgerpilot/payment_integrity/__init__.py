@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from ledgerpilot.ledger.checkpoint import advance
 from ledgerpilot.ledger.db import transaction
 
 
@@ -37,6 +38,7 @@ def credit_order(path: Path, shop_id: str, payment_id: str) -> bool:
 
 
 def post_credit(db, shop_id, payment_id, order):
+    advance(db, shop_id)
     db.execute(
         """INSERT INTO order_credits(shop_id, order_id, payment_id, customer_id, amount_kopecks)
            VALUES (?, ?, ?, ?, ?)""",

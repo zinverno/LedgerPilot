@@ -129,20 +129,16 @@ class RouterModel:
                     exact = await generation_cost(http, prior["gen"], MODEL)
                     with transaction(self.budget) as db:
                         book.settle(db, key, exact)
-                    with transaction(path) as db:
-                        db.execute(
-                            """UPDATE model_calls SET generation_id=?,prompt_tokens=?,completion_tokens=?,cost_nanorub=?,
-                          exact_cost_rub=?,latency_ms=?,status='billed' WHERE budget_key=? AND status='unknown'""",
-                            (
-                                prior["gen"],
-                                prior["input_tokens"],
-                                prior["output_tokens"],
-                                book.nano(exact),
-                                str(exact),
-                                prior["elapsed_ms"],
-                                key,
-                            ),
-                        )
+                else:
+                    exact = prior["exact_rub"]
+                # A crash can leave the shop journal pending after the project book settled.
+                with transaction(path) as db:
+                    db.execute(
+                        """UPDATE model_calls SET generation_id=?,prompt_tokens=?,completion_tokens=?,cost_nanorub=?,
+                      exact_cost_rub=?,latency_ms=?,status='billed' WHERE budget_key=? AND status='unknown'""",
+                        (prior["gen"], prior["input_tokens"], prior["output_tokens"], book.nano(exact),
+                         str(exact), prior["elapsed_ms"], key),
+                    )
                 return json.loads(prior["result"])
             with transaction(self.budget) as db:
                 wallet = book.account(db, path, gateway, owner["customer_id"])

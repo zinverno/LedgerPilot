@@ -262,9 +262,15 @@ def install_console(app, settings, service, templates, prices):
     def log(request: Request, selected: int | None = None):
         with connection(service.source, readonly=True) as db:
             bound(db, service.gateway)
-            return render(
-                request, "journal", **journal(db, service.gateway.shop, selected)
-            )
+            trace = journal(db, service.gateway.shop, selected)
+        service.initialize()
+        with connection(service.db, readonly=True) as db:
+            generations = db.execute(
+                """SELECT task,customer,model,state,exact_rub FROM econ_calls
+                   WHERE shop=? AND task IS NOT NULL ORDER BY rowid DESC LIMIT 25""",
+                (service.gateway.shop,),
+            ).fetchall()
+        return render(request, "journal", generations=generations, **trace)
 
     @app.get("/benchmark")
     def benchmark(request: Request):

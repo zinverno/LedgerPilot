@@ -1,10 +1,11 @@
 """One trusted project book for all provider spending; payment balances remain shop scoped."""
 
 import json
-from decimal import ROUND_CEILING, Decimal
+from decimal import ROUND_CEILING, Decimal, localcontext
 from pathlib import Path
 
 from ledgerpilot.ai_economics import finish_in, reserve_in
+from ledgerpilot.ledger.checkpoint import project_checkpoint, verify_wallet
 from ledgerpilot.ledger.db import connection, migrate, transaction
 from ledgerpilot.payment_integrity.operations import bound
 
@@ -18,12 +19,15 @@ def nano(value):
     value = Decimal(str(value))
     if not value.is_finite() or not 0 <= value <= Decimal(2**63 - 1) / NANO:
         raise ValueError("Недопустимая стоимость")
-    return int((value * NANO).to_integral_value(rounding=ROUND_CEILING))
+    with localcontext() as ctx:
+        ctx.prec = max(ctx.prec, len(value.as_tuple().digits))
+        return int((value * NANO).to_integral_value(rounding=ROUND_CEILING))
 
 
 def initialize(path):
     migrate(path)
     with transaction(path) as db:
+        project_checkpoint(db, initialize=True)
         for stage, cap in STAGES.items():
             db.execute(
                 "INSERT INTO shops VALUES (?,?,0) ON CONFLICT DO NOTHING",
@@ -112,6 +116,7 @@ def account(db, source, gateway, customer):
             "SELECT 1 FROM customers WHERE shop_id=? AND id=?", (gateway.shop, customer)
         ).fetchone():
             raise KeyError("Клиент не найден")
+        verify_wallet(db, gateway.shop, path)
         credits, refunds = src.execute(
             """SELECT coalesce(sum(CASE WHEN kind='credit' THEN delta_kopecks END),0),
                    coalesce(sum(CASE WHEN kind='refund' THEN -delta_kopecks END),0) FROM internal_ledger
@@ -214,6 +219,7 @@ def claim(
         "SELECT 1 FROM reservations WHERE shop_id=? AND id=?", (stage, key)
     ).fetchone():
         raise ValueError("Повторная отправка запрещена")
+    project_checkpoint(db, renew=True)
     reserve_in(db, stage, key, estimate)
     db.execute(
         """INSERT INTO econ_calls(id,stage,task,ordinal,model,estimate,client_hold,state,reason,shop,customer)
@@ -244,6 +250,7 @@ def settle(db, key, exact):
         if Decimal(r["exact_rub"]) != Decimal(str(exact)):
             raise ValueError("Изменилась подтверждённая стоимость")
         return
+    project_checkpoint(db, renew=True)
     overrun = cost > r["estimate"]
     if overrun:
         db.execute(

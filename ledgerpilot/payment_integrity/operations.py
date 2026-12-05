@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from ledgerpilot.integrations.yookassa import pages, validate_contract
+from ledgerpilot.ledger.checkpoint import advance
 from ledgerpilot.ledger.db import connection, transaction
 from ledgerpilot.ledger.money import format_rubles, kopecks
 
@@ -154,6 +155,7 @@ def mandate(path, gateway, payment_id, customer, limit, *, consent):
             ON CONFLICT(shop_id,payment_id) DO UPDATE SET limit_kopecks=excluded.limit_kopecks,active=1""",
             (gateway.shop, payment_id, customer, cap),
         )
+        advance(db, gateway.shop)
         audit(db, gateway.shop, f"mandate.limit.{cap}", payment_id)
 
 
@@ -164,6 +166,7 @@ def revoke(path, gateway, payment_id):
             "UPDATE mandates SET active=0 WHERE shop_id=? AND payment_id=? AND active=1",
             (gateway.shop, payment_id),
         ).rowcount:
+            advance(db, gateway.shop)
             audit(db, gateway.shop, "mandate.revoked", payment_id)
 
 
@@ -374,6 +377,7 @@ async def issue(
                 int(save_consent),
             ),
         )
+        advance(db, shop)
         audit(db, shop, f"{kind}.sending", request_id)
         if save_consent:
             audit(db, shop, "method.save_consent", request_id)
