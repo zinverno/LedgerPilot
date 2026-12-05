@@ -53,9 +53,74 @@ def display(value, places=9):
     return whole
 
 
+def state_name(value):
+    return {
+        "sending": "Отправлено",
+        "done": "Выполнено",
+        "ready": "Создана",
+        "quoted": "Оценена",
+        "funding": "Нужно пополнение",
+        "escalate": "Нужна следующая попытка",
+        "needs_review": "Нужна проверка",
+        "unknown": "Исход неизвестен",
+        "metadata": "Ожидает сверки",
+        "quality_failed": "Проверка результата не пройдена",
+        "cost_limit": "Достигнут предел",
+        "settled": "Сверено",
+        "billed": "Списано",
+        "awaiting_operator": "Ожидает оператора",
+        "running": "Выполняется",
+        "iteration_limit": "Достигнут предел итераций",
+        "no_proposal": "Предложение не сформировано",
+        "error": "Ошибка",
+        "approved": "Подтверждено",
+        "approve": "Подтверждено",
+        "executed": "Исполнено",
+        "pending": "Ожидает",
+        "rejected": "Отклонено",
+        "reject": "Отклонено",
+        "registered": "Зарегистрирован",
+        "succeeded": "Оплачено",
+        "canceled": "Отменено",
+        "linked": "Связано",
+        "proposed": "Предложено",
+    }.get(value, value)
+
+
+def action_name(value):
+    return {
+        "post_credit": "Начислить внутренний лимит",
+        "post_refund_debit": "Отразить возврат",
+        "manual_review": "Ручная проверка",
+    }.get(value, "Действие")
+
+
+def tool_name(value):
+    return {
+        "get_order": "Прочитать заказ",
+        "check_payment": "Проверить платёж",
+        "check_receipts": "Проверить чеки",
+        "check_refunds": "Проверить возвраты",
+        "read_ledger": "Прочитать реестр",
+        "get_history": "Прочитать историю",
+        "propose_action": "Подготовить действие",
+        "request_approval": "Запросить согласование",
+        "run_error": "Ошибка запуска",
+    }.get(value, "Проверка")
+
+
 def install_economics(app, settings, gateway, templates):
     router = Router(settings)
     s = Tasks(settings, gateway, router)
+    templates.env.globals.update(
+        money=display,
+        from_kopecks=lambda n: display(Decimal(n) / 100, 2),
+        from_nanos=lambda n, places=9: display(Decimal(n) / book.NANO, places),
+        precise=lambda n: format(Decimal(str(n)), "f").replace(".", ","),
+        state_name=state_name,
+        action_name=action_name,
+        tool_name=tool_name,
+    )
     api = APIRouter(prefix="/api/economics")
     last = {}
 
@@ -66,16 +131,10 @@ def install_economics(app, settings, gateway, templates):
     @app.get("/economics")
     def page(request: Request, customer: str = "", selected: str = ""):
         s.initialize()
-        with connection(s.source, readonly=True) as src:
-            customers = [
-                r[0]
-                for r in src.execute(
-                    "SELECT id FROM customers WHERE shop_id=? ORDER BY id",
-                    (gateway.shop,),
-                )
-            ]
-        customer = customer or (customers[0] if customers else "")
         with transaction(s.db) as db:
+            customers = book.customers(db, s.source, gateway)
+            customer = customer or next(iter(customers), "")
+            missing_customer = bool(customer and customer not in customers)
             total = book.project_totals(db)
             wallet = limits = None
             tasks = []
@@ -84,7 +143,7 @@ def install_economics(app, settings, gateway, templates):
             current = None
             quote = []
             spec = {}
-            if customer:
+            if customer and not missing_customer:
                 wallet = book.account(db, s.source, gateway, customer)
                 limits = funding.settings_row(db, gateway.shop, customer)
                 tasks = db.execute(
@@ -106,7 +165,9 @@ def install_economics(app, settings, gateway, templates):
                             (current["id"],),
                         )
                     ]
-                    with connection(s.source, readonly=True) as src:
+                    with connection(
+                        book.funding_source(db, gateway.shop, s.source), readonly=True
+                    ) as src:
                         for f in proposals:
                             op = src.execute(
                                 "SELECT payment_url FROM payment_operations WHERE shop_id=? AND request_id=?",
@@ -122,6 +183,7 @@ def install_economics(app, settings, gateway, templates):
             "economics.html",
             {
                 "customers": customers,
+                "missing_customer": missing_customer,
                 "customer": customer,
                 "w": wallet,
                 "limits": limits,
@@ -133,6 +195,8 @@ def install_economics(app, settings, gateway, templates):
                 "spec": spec,
                 "quote": quote,
                 "prices": last,
+                "can_generate": settings.ledgerpilot_lp04_approved
+                and bool(settings.routerai_api_key.get_secret_value()),
                 "models": TIERS,
                 "display": display,
                 "rub": lambda n, d=9: display(Decimal(n) / book.NANO, d),
@@ -197,3 +261,7 @@ def install_economics(app, settings, gateway, templates):
         return await funding.verify(s, tid, fid, candidate)
 
     app.include_router(api)
+
+    from ledgerpilot.web.console import install_console
+
+    install_console(app, settings, s, templates, last)

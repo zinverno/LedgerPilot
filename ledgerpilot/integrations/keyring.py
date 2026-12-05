@@ -50,7 +50,7 @@ def application_settings() -> Settings:
         raise ValueError(
             "Для приложения требуется единый отдельный журнал бюджета проекта"
         )
-    for name in ("yookassa_mcp_token", *sorted(ROUTER_KEYS)):
+    for name in ("yookassa_mcp_token", "yookassa_api_key", *sorted(ROUTER_KEYS)):
         if getattr(settings, name).get_secret_value():
             continue
         yoo = name == "yookassa_mcp_token"

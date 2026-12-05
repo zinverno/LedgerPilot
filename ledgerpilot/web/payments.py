@@ -1,8 +1,8 @@
 import sqlite3
-import httpx
 from ipaddress import ip_address
 from typing import Literal
 
+import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
@@ -11,6 +11,7 @@ from ledgerpilot.integrations.yookassa import YooKassa
 from ledgerpilot.ledger.db import connection
 from ledgerpilot.ledger.money import format_rubles
 from ledgerpilot.payment_integrity.operations import (
+    bound,
     issue,
     mandate,
     order,
@@ -59,13 +60,22 @@ def install(app, settings, templates):
     @app.middleware("http")
     async def local_operator(request, call_next):
         if request.url.path not in (
+            "/",
+            "/journal",
+            "/benchmark",
+            "/integrations",
             "/payments",
             "/integrity",
             "/economics",
         ) and not request.url.path.startswith(
-            ("/api/payments", "/api/integrity", "/api/economics")
+            ("/api/payments", "/api/integrity", "/api/economics", "/api/integrations")
         ):
             return await call_next(request)
+        # A fresh installation can show its public setup page without exposing financial data.
+        if request.url.path == "/" and not gateway.shop:
+            return templates.TemplateResponse(
+                request, "setup.html", {"section": "overview"}
+            )
         try:
             local = request.client and ip_address(request.client.host).is_loopback
         except ValueError:
@@ -88,33 +98,99 @@ def install(app, settings, templates):
             return JSONResponse(
                 {"detail": "Отсутствует заголовок оператора"}, status_code=403
             )
+
+        def error(detail, status):
+            if request.method == "GET" and not request.url.path.startswith("/api/"):
+                return templates.TemplateResponse(
+                    request,
+                    "error.html",
+                    {
+                        "detail": detail,
+                        "section": request.url.path.strip("/") or "overview",
+                    },
+                    status_code=status,
+                )
+            return JSONResponse({"detail": detail}, status_code=status)
+
         try:
             response = await call_next(request)
         except PermissionError:
-            return JSONResponse(
-                {"detail": "Нет привязки магазина, согласия или разрешённого лимита"},
-                status_code=403,
-            )
+            if request.method == "GET" and not request.url.path.startswith("/api/"):
+                return templates.TemplateResponse(
+                    request,
+                    "setup.html",
+                    {"section": request.url.path.strip("/") or "overview"},
+                )
+            return error("Нет привязки магазина, согласия или разрешённого лимита", 403)
         except KeyError:
-            return JSONResponse({"detail": "Объект не найден"}, status_code=404)
+            return error("Объект не найден", 404)
         except (ValueError, sqlite3.IntegrityError):
-            return JSONResponse(
-                {
-                    "detail": "Проверьте данные операции, её состояние и соответствие реестру"
-                },
-                status_code=409,
+            return error(
+                "Проверьте данные операции, её состояние и соответствие реестру", 409
             )
         except (ExceptionGroup, TimeoutError, httpx.HTTPError):
-            return JSONResponse(
-                {"detail": "Чтение провайдера недоступно"}, status_code=503
-            )
+            return error("Чтение провайдера недоступно", 503)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Frame-Options"] = "DENY"
         return response
 
     @app.get("/payments")
-    def dashboard(request: Request):
-        return templates.TemplateResponse(request, "payments.html")
+    def dashboard(request: Request, order: str = "", tab: str = "payments"):
+        with connection(path, readonly=True) as db:
+            bound(db, gateway)
+            shop = gateway.shop
+            orders = db.execute(
+                """SELECT o.*,x.kind,x.request_id,x.state,x.payment_url,
+                coalesce(p.status,i.status) AS provider_status,coalesce(p.id,i.payment_id) AS payment_id
+                FROM orders o LEFT JOIN payment_operations x ON (x.shop_id,x.order_id)=(o.shop_id,o.id) AND x.kind!='refund'
+                LEFT JOIN payments p ON (p.shop_id,p.id)=(x.shop_id,x.provider_id) AND x.kind!='invoice'
+                LEFT JOIN invoices i ON (i.shop_id,i.id)=(x.shop_id,x.provider_id) AND x.kind='invoice'
+                WHERE o.shop_id=? ORDER BY o.rowid DESC""",
+                (shop,),
+            ).fetchall()
+            current = next((r for r in orders if not order or order == r["id"]), None)
+            if order and not current:
+                raise KeyError("Заказ не найден")
+            refunds = db.execute(
+                """SELECT r.*,p.order_id FROM refunds r JOIN payments p ON (p.shop_id,p.id)=(r.shop_id,r.payment_id)
+                                  WHERE r.shop_id=? ORDER BY r.rowid DESC""",
+                (shop,),
+            ).fetchall()
+            checks = cases = entries = observations = []
+            if current:
+                observations = db.execute(
+                    """SELECT 'Платёж' AS kind,status,amount_kopecks FROM payments WHERE shop_id=? AND order_id=?
+                        UNION ALL SELECT 'Счёт',status,amount_kopecks FROM invoices WHERE shop_id=? AND order_id=?""",
+                    (shop, current["id"], shop, current["id"]),
+                ).fetchall()
+                checks = db.execute(
+                    """SELECT c.type,c.status FROM receipts c LEFT JOIN refunds r ON (r.shop_id,r.id)=(c.shop_id,c.refund_id)
+                        JOIN payments p ON (p.shop_id,p.id)=(c.shop_id,coalesce(c.payment_id,r.payment_id))
+                        WHERE c.shop_id=? AND p.order_id=?""",
+                    (shop, current["id"]),
+                ).fetchall()
+                cases = db.execute(
+                    "SELECT id,kind FROM integrity_cases WHERE shop_id=? AND order_id=?",
+                    (shop, current["id"]),
+                ).fetchall()
+                entries = db.execute(
+                    "SELECT kind,delta_kopecks FROM internal_ledger WHERE shop_id=? AND order_id=?",
+                    (shop, current["id"]),
+                ).fetchall()
+        return templates.TemplateResponse(
+            request,
+            "payments.html",
+            {
+                "orders": orders,
+                "o": current,
+                "refunds": refunds,
+                "checks": checks,
+                "observations": observations,
+                "cases": cases,
+                "entries": entries,
+                "tab": "refunds" if tab == "refunds" else "payments",
+            },
+        )
 
     @router.get("/ledger")
     def overview():

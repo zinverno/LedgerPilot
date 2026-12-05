@@ -2,6 +2,7 @@
 
 import json
 from decimal import ROUND_CEILING, Decimal
+from pathlib import Path
 
 from ledgerpilot.ai_economics import finish_in, reserve_in
 from ledgerpilot.ledger.db import connection, migrate, transaction
@@ -77,21 +78,34 @@ def import_history(book, pilot):
                 raise ValueError("Противоречивые метаданные исторической генерации")
 
 
+def funding_source(db, shop, source):
+    row = db.execute(
+        "SELECT ledger_path FROM econ_sources WHERE shop=?", (shop,)
+    ).fetchone()
+    return Path(row[0]) if row else source.resolve()
+
+
+def customers(db, source, gateway):
+    path = funding_source(db, gateway.shop, source)
+    with connection(path, readonly=True) as src:
+        bound(src, gateway)
+        return [
+            r[0]
+            for r in src.execute(
+                "SELECT id FROM customers WHERE shop_id=? ORDER BY id", (gateway.shop,)
+            )
+        ]
+
+
 def account(db, source, gateway, customer):
     # A copied/stale shop DB may open the console, but cannot supply a second wallet.
-    from pathlib import Path
-
     with connection(source, readonly=True) as src:
         bound(src, gateway)
     db.execute(
         "INSERT INTO econ_sources VALUES (?,?) ON CONFLICT DO NOTHING",
         (gateway.shop, str(source.resolve())),
     )
-    path = Path(
-        db.execute(
-            "SELECT ledger_path FROM econ_sources WHERE shop=?", (gateway.shop,)
-        ).fetchone()[0]
-    )
+    path = funding_source(db, gateway.shop, source)
     with connection(path, readonly=True) as src:
         bound(src, gateway)
         if not src.execute(
@@ -219,6 +233,10 @@ def claim(
     )
 
 
+def service_price(cost, markup_pct):
+    return (cost * (100 + markup_pct) + 99) // 100
+
+
 def settle(db, key, exact):
     r = db.execute("SELECT * FROM econ_calls WHERE id=?", (key,)).fetchone()
     cost = nano(exact)
@@ -233,10 +251,13 @@ def settle(db, key, exact):
             (cost, r["stage"], key),
         )
     finish_in(db, r["stage"], key, cost)
-    # Modelled client service tariff is cost plus 20%, capped by the accepted quote.
+    spec = json.loads(task(db, r["shop"], r["task"])["spec"]) if r["task"] else {}
     charge = (
         min(
-            cost if r["stage"] == "lp03" else (cost * 120 + 99) // 100, r["client_hold"]
+            cost
+            if r["stage"] == "lp03"
+            else service_price(cost, spec.get("markup_pct", 20)),
+            r["client_hold"],
         )
         if r["valid"]
         else 0
@@ -246,7 +267,6 @@ def settle(db, key, exact):
         (str(exact), charge, int(overrun), key),
     )
     if r["task"]:
-        spec = json.loads(task(db, r["shop"], r["task"])["spec"])
         status = (
             "needs_review"
             if r["valid"] is None

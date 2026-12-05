@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% set title = "Интеграции" %}{% set section = "integrations" %}{% set subtitle = "Подключения, рабочее пространство и полномочия агента." %}
+{% block action %}
+  <button class="primary"
+          id="check-all"
+          {% if not configured.values()|select|list %}disabled{% endif %}>Проверить подключения</button>
+{% endblock %}
+{% block content %}
+  <div class="columns integrations">
+    <section>
+      <h2>Подключения</h2>
+      <p>Конфигурация тестового контура</p>
+      {% for key,info in connectors.items() %}
+        {% set check = checks.get(key) %}
+        <div class="connector">
+          <span class="glyph">{{{'yoo-mcp':'ЮК','yoo-rest':'API','router-mcp':'RA','router-rest':'AI'}[key]}}</span>
+          <div>
+            <h3>{{ info[0] }}</h3>
+            <small>{{ info[1] }}</small>
+          </div>
+          <span id="status-{{ key }}" class="check-status" role="status">{{(check.detail ~ ' · ' ~ check.time) if check else ('Ещё не проверено' if configured[key] else 'Ключ отсутствует')}}</span>
+          <button data-probe="{{ key }}"
+                  {% if not configured[key] %}disabled{% endif %}>Проверить</button>
+        </div>
+      {% endfor %}
+      <h2 class="spaced">Рабочее пространство</h2>
+      <p>Данные и лимиты изолированы по магазину.</p>
+      <div class="row">
+        <span><b>{{'Тестовый магазин' if shop else 'Магазин не привязан'}}</b><small>{{'ShopID ' ~ shop if shop else 'Требуется сверка ShopID оператора'}}</small></span>
+      </div>
+    </section>
+    <aside class="surface permissions">
+      <h2>Полномочия агента</h2>
+      <p class="status warning">Ограниченный режим</p>
+      <p>Рабочее место локального оператора. Многопользовательская авторизация отсутствует.</p>
+      <dl>
+        {% for label,value in [('Чтение платежей','По привязке MCP'),('Создание платежей','С подтверждением'),('Возвраты','С подтверждением'),('Автоплатежи','Согласие и лимит'),('Внутренние проводки','Через Policy Engine'),('Генерации RouterAI','Резерв и лимит этапа')] %}
+          <div>
+            <dt>{{ label }}</dt>
+            <dd>
+              {{ value }}
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+      <h3>Хранение секретов</h3>
+      <p>Приложение получает ключи из локальной конфигурации или системной связки. Проверки используют только чтение.</p>
+    </aside>
+  </div>
+{% endblock %}

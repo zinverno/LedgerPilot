@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set title = "Рабочее пространство" %}{% set subtitle = "Для просмотра финансовых данных требуется привязка тестового магазина." %}
+{% block content %}
+  <section class="surface">
+    <h2>Магазин ещё не привязан</h2>
+    <p>Проверьте конфигурацию подключения и сверку ShopID с выдачей оператора.</p>
+    <a class="button" href="/integrations">Открыть интеграции</a>
+  </section>
+{% endblock %}

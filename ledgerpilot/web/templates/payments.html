@@ -1,20 +1,118 @@
-<!doctype html>
-<html lang="ru" data-theme="light">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тестовые платежи · LedgerPilot</title>
-  <link rel="stylesheet" href="/static/app.css">
-  <script defer src="/static/theme.js"></script><script defer src="/static/payments.js"></script>
-</head>
-<body><main>
-  <div class="toolbar"><a href="/">LedgerPilot</a><button type="button" id="theme" hidden>Тёмная тема</button></div>
-  <h1>Тестовые платежи</h1>
-  <form id="order-form">
-    <label>Клиент <input name="customer" required pattern="[a-zA-Z0-9_-]{1,80}" value="test-buyer"></label>
-    <label>Сумма, ₽ <input name="rubles" inputmode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?" value="500.00"></label>
-    <button>Создать заказ</button>
-  </form>
-  <h2>Заказы</h2><div id="orders"></div>
-  <p id="result" role="status" aria-live="polite"></p>
-  <h2>Внутренний реестр</h2><p id="balance"></p><ul id="entries"></ul>
-</main></body></html>
+{% extends "base.html" %}{% set section = "payments" %}{% set title = "Платежи и сверка" %}{% set subtitle = "Заказы, счета, платежи и проводки тестового магазина." %}
+{% block scripts %}<script defer src="/static/payments.js"></script>{% endblock %}
+{% block action %}<a class="button" href="#new-order">Создать платёж</a>{% endblock %}
+{% block content %}
+  <div class="columns">
+    <section>
+      {% include 'tabs.html' %}
+      {% if tab=='refunds' %}
+        <h2>Возвраты</h2>
+        {% for r in refunds %}
+          <a class="row" href="?order={{ r.order_id|urlencode }}"><span>Возврат по заказу {{ r.order_id }}</span><small>{{ state_name(r.status) }}</small><b>{{ from_kopecks(r.amount_kopecks) }} ₽</b></a>
+        {% else %}
+          <p class="empty">В реестре ещё нет возвратов.</p>
+        {% endfor %}
+      {% else %}
+        <h2>Заказы и платежи</h2>
+        {% for r in orders %}
+          <a class="row {% if o.id==r.id %}selected{% endif %}"
+             href="?order={{ r.id|urlencode }}"><span class="glyph">↗</span><span>{{ r.id }}<small>{{ r.customer_id }} · {{'Счёт' if r.kind=='invoice' else 'Платёж' if r.kind else 'Заказ'}}</small></span><b>{{ from_kopecks(r.amount_kopecks) }} ₽<small>{{ state_name(r.provider_status or r.state or 'ready') }}</small></b></a>
+        {% else %}
+          <p class="empty">Заказов пока нет.</p>
+        {% endfor %}
+      {% endif %}
+      <section id="new-order" class="spaced">
+        <h2>Новый тестовый заказ</h2>
+        <form id="order-form">
+          <label>
+            Клиент
+            <input name="customer"
+                   required
+                   pattern="[a-zA-Z0-9_\-]{1,80}"
+                   maxlength="80">
+          </label>
+          <label>
+            Сумма, ₽
+            <input name="rubles" inputmode="decimal" required placeholder="500.00">
+          </label>
+          <button>Создать заказ</button>
+        </form>
+      </section>
+    </section>
+    <aside class="surface">
+      {% if o %}
+        <small class="eyebrow">Заказ · {{ o.id }}</small>
+        <h2>{{'Выставленный счёт' if o.kind=='invoice' else 'Тестовый платёж'}}</h2>
+        <strong class="balance">{{ from_kopecks(o.amount_kopecks) }} ₽</strong>
+        <dl>
+          <div>
+            <dt>Клиент</dt>
+            <dd>
+              <a href="/economics?customer={{ o.customer_id|urlencode }}">{{ o.customer_id }}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Статус</dt>
+            <dd>
+              {{ state_name(o.provider_status or o.state or 'ready') }}
+            </dd>
+          </div>
+        </dl>
+        {% for record in observations %}
+          <p>{{ record.kind }} · {{ state_name(record.status) }} · {{ from_kopecks(record.amount_kopecks) }} ₽</p>
+        {% endfor %}
+        <h3>Чеки</h3>
+        {% for r in checks %}
+          <p class="status">
+            {{'Возврат' if r.type=='refund' else 'Оплата'}} · {{ 'Зарегистрирован' if r.status=='succeeded' else state_name(r.status) }}
+          </p>
+        {% else %}
+          <p>Сведений о чеке пока нет.</p>
+        {% endfor %}
+        {% if o.request_id %}
+          <button data-refresh="{{ o.request_id }}"
+                  data-linked="{{ 1 if o.state=='linked' else 0 }}">
+            {{'Проверить статус и чек' if o.state=='linked' else 'Найти отправленную операцию'}}
+          </button>
+          {% if o.payment_url and o.provider_status=='pending' %}
+            <a class="button" href="{{ o.payment_url }}" rel="noreferrer">Платёжная ссылка</a>
+          {% endif %}
+        {% elif not observations %}
+          <form id="checkout"
+                data-order="{{ o.id }}"
+                data-amount="{{ from_kopecks(o.amount_kopecks) }}">
+            <label>
+              Операция
+              <select name="kind">
+                <option value="payment">Платёж</option>
+                <option value="invoice">Счёт</option>
+              </select>
+            </label>
+            <label>
+              Адрес тестового чека
+              <input name="email" type="email" required>
+            </label>
+            <label class="choice">
+              <input name="confirmed" type="checkbox" required>
+              Подтверждаю одну тестовую операцию на {{ from_kopecks(o.amount_kopecks) }} ₽
+            </label>
+            <button class="primary">Получить ссылку</button>
+          </form>
+        {% endif %}
+        <h3>Внутренний реестр</h3>
+        {% for e in entries %}
+          <p>{{'Начисление' if e.kind=='credit' else 'Возврат'}} · {{ from_kopecks(e.delta_kopecks) }} ₽</p>
+        {% else %}
+          <p>Проводок по заказу нет.</p>
+        {% endfor %}
+        {% for c in cases %}
+          <a href="/integrity?selected={{ c.id }}&amp;state=">Открыть расследование #{{ c.id }} →</a>
+        {% endfor %}
+      {% else %}
+        <h2>Детали операции</h2>
+        <p>Выберите заказ для просмотра оплаты и чека.</p>
+      {% endif %}
+    </aside>
+  </div>
+  <p role="status" id="feedback"></p>
+{% endblock %}

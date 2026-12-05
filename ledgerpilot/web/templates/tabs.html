@@ -1,0 +1,6 @@
+<div class="tabs" aria-label="Разделы платежей">
+  <a href="/integrity"
+     {% if tab=='integrity' %}aria-current="page"{% endif %}>Расхождения</a><a href="/payments"
+   {% if tab=='payments' %}aria-current="page"{% endif %}>Все платежи</a><a href="/payments?tab=refunds"
+   {% if tab=='refunds' %}aria-current="page"{% endif %}>Возвраты</a>
+</div>

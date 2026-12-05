@@ -3,14 +3,14 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from ledgerpilot.integrations.providers import check_yookassa
 from ledgerpilot.config import Settings
 from ledgerpilot.integrations.keyring import application_settings
+from ledgerpilot.integrations.providers import check_yookassa
 from ledgerpilot.ledger.db import SCHEMA_VERSION, connection, migrate
 from ledgerpilot.web.payments import install
 
@@ -28,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="LedgerPilot", lifespan=lifespan)
+    app.state.data_label = "Тестовый контур"
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
     @app.get("/health")
@@ -49,13 +50,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             async with asyncio.timeout(90):
                 tools, _ = await check_yookassa(settings)
-        except Exception:
+        except Exception:  # noqa: BLE001 - expose only connection status at the provider boundary
             return JSONResponse({"status": "unavailable"}, status_code=503)
         return {"status": "ok", "tools": len(tools)}
-
-    @app.get("/")
-    def index(request: Request):
-        return templates.TemplateResponse(request, "index.html")
 
     install(app, settings, templates)
     return app

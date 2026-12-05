@@ -42,7 +42,10 @@ class Tasks:
                 (tid, self.gateway.shop, customer, spec.model_dump_json()),
             )
             old = self.get(db, tid)
-            if old["customer"] != customer or old["spec"] != spec.model_dump_json():
+            if (
+                old["customer"] != customer
+                or TaskSpec.model_validate_json(old["spec"]) != spec
+            ):
                 raise ValueError("Ключ задачи уже занят")
         return tid
 

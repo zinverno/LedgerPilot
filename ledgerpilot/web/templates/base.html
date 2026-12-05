@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · LedgerPilot</title>
+    <link rel="stylesheet" href="/static/app.css">
+    <script src="/static/theme.js"></script><script defer src="/static/console.js"></script>
+    {% block scripts %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip" href="#content">К содержанию</a>
+    <nav class="rail" aria-label="Основная навигация">
+      <a class="brand" href="/" aria-label="LedgerPilot · Обзор">LP</a>
+      <div class="rail-links">
+        {% for key,url,name,icon in [('overview','/','Обзор','home'),('payments','/integrity','Платежи','credit-card'),('economics','/economics','Экономика AI','activity'),('journal','/journal','Журнал','file-text'),('benchmark','/benchmark','Бенчмарк','bar-chart-2'),('integrations','/integrations','Интеграции','settings')] %}
+          <a href="{{ url }}" {% if section==key %}aria-current="page"{% endif %}><span class="icon-slot"><span class="icon {{ icon }}" aria-hidden="true"></span></span>{{ name }}</a>
+        {% endfor %}
+      </div>
+      <div class="operator">
+        <span>О</span>Оператор
+      </div>
+    </nav>
+    <main id="content" tabindex="-1" {% block main_attrs %}{% endblock %}>
+      <header class="topbar">
+        <a href="/">LedgerPilot</a><span class="workspace">/ &nbsp; Тестовый магазин</span>
+        <button type="button" class="quiet" id="theme" hidden>Тёмная тема</button>
+        <span class="mode">{{ request.app.state.data_label }}</span>
+      </header>
+      <div class="page-title">
+        <div>
+          <h1>{{ title }}</h1>
+          <p class="subtitle">{{ subtitle }}</p>
+        </div>
+        <div class="page-action">
+          {% block action %}{% endblock %}
+        </div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

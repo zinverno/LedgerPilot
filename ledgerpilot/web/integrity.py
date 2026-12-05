@@ -86,10 +86,14 @@ def install_integrity(app, settings, gateway, templates):
                 "c": c,
                 "events": ev,
                 "actions": actions,
+                "can_investigate": settings.ledgerpilot_lp03_approved
+                and bool(settings.routerai_api_key.get_secret_value()),
                 "facts": facts,
                 "runs": runs,
                 "labels": LABELS,
-                "rub": format_rubles,
+                "rub": lambda amount: (
+                    format_rubles(amount).replace(".", ",").removesuffix(",00")
+                ),
                 "kind": kind,
                 "severity": severity,
                 "state": state,
@@ -102,7 +106,7 @@ def install_integrity(app, settings, gateway, templates):
 
     @router.post("/cases/{cid}/run")
     async def run(cid: int):
-        return await investigate(path, gateway, cid, RouterModel(settings,gateway))
+        return await investigate(path, gateway, cid, RouterModel(settings, gateway))
 
     @router.post("/cases/{cid}/verify")
     async def verify(cid: int):

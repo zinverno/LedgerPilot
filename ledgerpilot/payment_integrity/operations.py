@@ -325,6 +325,12 @@ async def issue(
             if old["fingerprint"] != signature:
                 raise ValueError("Конфликт ключа операции")
             return public_op(old)
+        if kind != "refund" and db.execute(
+            """SELECT 1 FROM payments WHERE shop_id=? AND order_id=?
+               UNION ALL SELECT 1 FROM invoices WHERE shop_id=? AND order_id=? LIMIT 1""",
+            (shop, order_id, shop, order_id),
+        ).fetchone():
+            raise ValueError("По заказу уже зарегистрирован платёж или счёт")
         if kind == "refund":
             remaining = refund_remaining(db, shop, source, order_id)
             if rubles is None:

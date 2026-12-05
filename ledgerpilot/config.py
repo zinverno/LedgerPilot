@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     )
 
     ledgerpilot_db: Path = Path("var/ledgerpilot.sqlite3")
+    yookassa_api_key: SecretStr = SecretStr("")
     yookassa_mcp_token: SecretStr = SecretStr("")
     routerai_mcp_token: SecretStr = SecretStr("")
     routerai_api_key: SecretStr = SecretStr("")

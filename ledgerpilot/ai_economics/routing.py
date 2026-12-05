@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ledgerpilot.ai_economics.book import nano
+from ledgerpilot.ai_economics.book import nano, service_price
 from ledgerpilot.integrations.economics import TIERS
 
 RANK = {"Economy": 0, "Balanced": 1, "Premium": 2}
@@ -20,6 +20,7 @@ class TaskSpec(BaseModel):
     text: str = Field(min_length=1, max_length=6000)
     strategy: Literal["fixed", "adaptive"] = "adaptive"
     allowed: list[str] = Field(min_length=1, max_length=3)
+    markup_pct: int = Field(default=20, ge=0, le=100)
     tools: bool = False
     max_tokens: int = Field(default=128, ge=32, le=512)
     cap_rub: str = Field(default="1", pattern=r"^[0-9]{1,4}(?:\.[0-9]{1,9})?$")
@@ -160,7 +161,7 @@ def routes(spec, catalog, *, available=None, project_room=None):
             {
                 **r,
                 "estimate": cost,
-                "charge_cap": (cost * 120 + 99) // 100,
+                "charge_cap": service_price(cost, spec.markup_pct),
                 "input_bound": upper,
                 "reason": f"{spec.kind} · {r['tier']} · контекст {upper}+{spec.max_tokens} ≤ {r['context']} · tools {spec.tools}",
             }

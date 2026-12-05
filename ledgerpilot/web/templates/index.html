@@ -1,22 +1,130 @@
-<!doctype html>
-<html lang="ru" data-theme="light">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LedgerPilot</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
-  <script defer src="{{ url_for('static', path='theme.js') }}"></script>
-</head>
-<body>
-  <main>
-    <div class="toolbar"><span class="mark" aria-hidden="true">LP</span>
-      <button id="theme" type="button" aria-pressed="false" hidden>Тёмная тема</button></div>
-    <h1>LedgerPilot</h1>
-    <p>Финансовое управление для цифрового бизнеса и AI-SaaS.</p>
-    <p><a href="/economics">Экономика AI</a></p>
-    <p><a href="/integrity">Платежи и сверка</a></p>
-    <p><a href="/payments">Тестовые платежи и реестр</a></p>
-    <a href="{{ url_for('health') }}">Проверить состояние приложения и базы →</a>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% set section = "overview" %}{% set title = "Операционный центр" %}{% set subtitle = "Поступления, обязательства и вычисления под контролем агента." %}
+{% block action %}<button class="primary" data-scan>Запустить сверку</button>{% endblock %}
+{% block content %}
+  <div class="output" role="status" id="feedback"></div>
+  <div class="overview-grid">
+    <section>
+      <div class="metrics">
+        <div>
+          <form class="inline" method="get">
+            <input type="hidden" name="customer" value="{{ customer }}">
+            <label>
+              Поступления ·
+              <select name="days" aria-label="Период">
+                {% for d in [7,14,30] %}
+                  <option value="{{ d }}" {% if d==days %}selected{% endif %}>последние {{ d }} дней</option>
+                {% endfor %}
+              </select>
+            </label>
+            <button class="quiet compact">Показать</button>
+          </form>
+          <strong class="hero">{{ from_kopecks(paid) }} ₽</strong><small class="good">По подтверждённым платежам</small>
+        </div>
+        <div>
+          <p>AI-себестоимость</p>
+          <strong class="metric" title="{{ precise(ai_cost) }} ₽">{{ money(ai_cost,6) }} ₽</strong><small>{{ usage|length }} учтённых вызовов магазина</small>
+        </div>
+      </div>
+      <div class="chart">
+        {% if points %}
+          <svg viewBox="0 0 690 125"
+               preserveAspectRatio="none"
+               role="img"
+               aria-label="Поступления по дням, в рублях">
+            <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".33" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
+            {% set coordinates = points|map('join', ',')|join(' ') %}
+            <polygon points="0,125 {{ coordinates }} 690,125" fill="url(#wash)" />
+            <polyline points="{{ coordinates }}" fill="none" stroke="var(--accent)"
+                      stroke-width="2.4" vector-effect="non-scaling-stroke" />
+          </svg>
+        {% else %}
+          <p>Для графика нужны поступления хотя бы в два дня периода.</p>
+        {% endif %}
+        <div class="between">
+          <small>{{ since.strftime("%d.%m") }}</small><small>{{ today.strftime("%d.%m") }} · UTC</small>
+        </div>
+      </div>
+      {% if unplaced %}<small>Без даты подтверждения: {{ unplaced }}. В период не включены.</small>{% endif %}
+    </section>
+    <aside class="surface">
+      <div class="between">
+        <h2>Требуют внимания</h2>
+        <b>{{ cases|length + attention|length }}</b>
+      </div>
+      <small>Открытые расхождения и AI-задачи</small>
+      {% for c in cases[:3] %}
+        <a class="row" href="/integrity?selected={{ c.id }}"><span class="glyph warm">!</span><span>{{ labels[c.kind] }}<small>Дело {{ c.id }} · под проверкой</small></span><b>{{ from_kopecks(c.impact) }} ₽</b></a>
+      {% endfor %}
+      {% for t in attention[:3] %}
+        <a class="row"
+           href="/economics?customer={{ t.customer|urlencode }}&amp;selected={{ t.id|urlencode }}"><span class="glyph">AI</span><span>{{ state_name(t.state) }}<small>Задача {{ t.id|truncate(24,true) }}</small></span></a>
+      {% endfor %}
+      {% if not cases and not attention %}<p class="empty">Открытых случаев и отложенных задач нет.</p>{% endif %}
+      <a class="text-link" href="/integrity">Все расхождения →</a>
+    </aside>
+    <section>
+      <div class="between">
+        <h2>Последние операции</h2>
+        <a href="/payments">Все операции →</a>
+      </div>
+      <small>По времени записи в реестр</small>
+      {% for op in recent %}
+        {% if op.kind=='generation' %}
+          <a class="row transaction"
+             href="{{ '/economics?customer=' ~ op.customer|urlencode ~ '&selected=' ~ op.task|urlencode if op.task else '/journal' }}"><span class="glyph">↘</span><span>Расход на вычисления<small>RouterAI · {{ op.model }}</small></span><b>−{{ precise(op.exact_rub) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
+        {% else %}
+          <a class="row transaction"
+             href="/payments?order={{ op.order_id|urlencode }}"><span class="glyph">{{'↗' if op.kind=='credit' else '↙'}}</span><span>{{'Начислен внутренний лимит' if op.kind=='credit' else 'Отражён возврат'}}<small>ЮKassa · {{ op.order_id|truncate(25,true) }}</small></span><b>{{ from_kopecks(op.delta_kopecks) }} ₽<small>{{ op.created_at[:16]|replace('T', ' ') }} UTC</small></b></a>
+        {% endif %}
+      {% else %}
+        <p class="empty">Проводок пока нет.</p>
+      {% endfor %}
+    </section>
+    <section class="wallet">
+      <h2>Экономика AI</h2>
+      {% if w %}
+        <form class="inline" method="get">
+          <input type="hidden" name="days" value="{{ days }}">
+          <label>
+            Доступно клиенту
+            <select name="customer">
+              {% for id in clients %}
+                <option {% if id==customer %}selected{% endif %}>{{ id }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="quiet compact">Выбрать</button>
+        </form>
+        <strong class="balance">{{ from_nanos(w.available,2) }} ₽</strong><progress aria-label="Доступный лимит"
+          max="{{[1,w.paid_k*10000000]|max}}"
+          value="{{[0,w.available]|max}}"></progress><small>Из {{ from_kopecks(w.paid_k) }} ₽ тестового лимита</small>
+        <dl>
+          <div>
+            <dt>Резерв</dt>
+            <dd>
+              {{ from_nanos(w.held) }} ₽
+            </dd>
+          </div>
+          <div>
+            <dt>Себестоимость услуг</dt>
+            <dd>
+              {{ precise(w.cost) }} ₽
+            </dd>
+          </div>
+        </dl>
+      {% else %}
+        <p>Клиентов с внутренним счётом пока нет.</p>
+      {% endif %}
+      <dl>
+        <div>
+          <dt>Баланс RouterAI</dt>
+          <dd>
+            {{ money(prices.balance,2) ~ ' ₽' if prices.balance is defined else 'Ещё не проверен' }}
+          </dd>
+        </div>
+      </dl>
+      <a href="/economics{% if customer %}?customer={{ customer|urlencode }}{% endif %}">Управление бюджетами →</a>
+    </section>
+  </div>
+{% endblock %}

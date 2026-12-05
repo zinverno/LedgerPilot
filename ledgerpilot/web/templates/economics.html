@@ -1,72 +1,314 @@
-<!doctype html>
-<html lang="ru" data-theme="light"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Экономика AI · LedgerPilot</title>
-<link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/integrity.css"><link rel="stylesheet" href="/static/economics.css">
-<script defer src="/static/theme.js"></script><script defer src="/static/economics.js"></script>
-</head>
-<body>
-<nav aria-label="Навигация"><a class="brand" href="/">LP</a><a href="/">Обзор</a><a href="/payments">Платежи</a><a href="/economics" aria-current="page">Экономика AI</a><a href="/integrity">Сверка</a><a href="#calls">Журнал</a></nav>
-<main data-customer="{{ customer }}" data-task="{{ t.id if t else '' }}">
-<header><strong>LedgerPilot <small>/ <img src="/static/integrity/closed.svg" width="7" height="7" alt=""> Тестовый магазин</small></strong><button id="theme" hidden>Тёмная тема</button></header>
-<div class="section-title"><h1>Экономика AI</h1>{% if w %}<a class="button" href="#new">Новая AI-задача</a>{% endif %}</div>
-<p class="subtitle">Деньги на вычисления, выбор модели и стоимость каждого результата.</p>
-{% if customers %}<form method="get" class="switcher"><label>Клиент <select name="customer">{% for id in customers %}<option {% if id==customer %}selected{% endif %}>{{id}}</option>{% endfor %}</select></label><button>Открыть</button></form>{% endif %}
-<p id="notice" role="status" aria-live="polite"></p>
-<div class="balances">
-<section><h2>Доступный внутренний лимит</h2><strong class="balance" id="available">{{ rub(w.available) if w else '—' }} ₽</strong>
-{% if w %}<p>Оплачено {{display(w.paid_k/100,2)}} ₽ · возвраты {{display(w.refund_k/100,2)}} ₽</p>
-<progress aria-label="Доступная часть оплаченного лимита" max="{{ [1,w.paid_k*10000000]|max }}" value="{{ [0,w.available]|max }}"></progress>
-<p>Обязательства {{rub(w.liability)}} ₽ · резерв клиента {{rub(w.held)}} ₽</p><a href="#funding">Пополнить внутренний лимит</a>{% endif %}</section>
-<section><h2>Баланс провайдера</h2><strong class="balance">{{ display(prices.balance,2) if prices.balance is defined else '—' }} ₽</strong>
-<p>RouterAI · отдельный счёт {% if prices.when %}· {{ prices.when }}{% endif %}</p>
-<button data-route="refresh">Обновить баланс и каталог</button> <button data-route="provider-link">Ссылка RouterAI</button>
-<p id="provider-link"></p></section></div>
-
-{% if t %}
-<section class="panel"><div class="section-title"><h2>Текущая задача</h2><span>{{ t.state }}</span></div>
-<p class="task-text">{{ spec.text }}</p>
-<div class="task-grid"><div><small>Стратегия</small><strong>{{ spec.strategy }} · {{ spec.kind }}</strong></div><div><small>Маршрут</small><strong>{% for r in quote %}{{' → ' if not loop.first}}{{r.tier}}{% else %}Ожидает оценки{% endfor %}</strong></div><div><small>Резерв RouterAI / предел цены клиенту</small><strong>{{ rub(quote[0].estimate) ~ ' / ' ~ rub(quote[0].charge_cap) ~ ' ₽' if quote else '—' }}</strong></div></div>
-{% for r in quote %}<p>{{r.model}} · {{r.reason}}</p>{% endfor %}
-{% if t.state in ('ready','quoted','funding','escalate') %}<button data-task-route="quote">Оценить</button>{% endif %}
-{% if t.state=='quoted' %}<button class="primary" data-task-route="run">Выполнить в пределах лимита</button>{% endif %}
-{% if t.state in ('metadata','unknown','sending') %}<button data-task-route="recheck">Сверить стоимость</button>{% endif %}
-</section>
-{% endif %}
-<section id="calls"><h2>Реестр вычислений</h2><div class="table-wrap"><table><thead><tr><th>Модель</th><th>Задача</th><th>Запуск</th><th>Стоимость, ₽</th><th>Результат</th><th>Задержка</th></tr></thead><tbody>
-{% for c in calls %}<tr><td>{{c.model}}</td><td>{% if c.task %}<a href="?customer={{customer|urlencode}}&amp;selected={{c.task|urlencode}}">{{c.task|truncate(19,true)}}</a>{% else %}AI Investigator{% endif %}</td><td>{{c.id[:8]}} · {{c.ordinal}}</td><td>{{c.exact_rub if c.exact_rub is not none else 'Ожидает сверки'}}</td><td><details><summary>{{c.state}}{% if c.valid is not none %} · {{'PASS' if c.valid else 'FAIL'}}{% endif %}</summary>{{c.result or '—'}} · {{c.input_tokens or 0}} / {{c.output_tokens or 0}} токенов · резерв RouterAI {{rub(c.estimate)}} ₽ · начислено за услугу {{rub(c.client_charge)}} ₽</details></td><td>{{c.elapsed_ms if c.elapsed_ms is not none else '—'}} мс</td></tr>
-{% else %}<tr><td colspan="6">У клиента пока нет генераций.</td></tr>{% endfor %}</tbody></table></div></section>
-
-{% if w %}
-<section id="new"><h2>Новая задача</h2><form id="create" data-key="{{request_key}}">
-<label>Тип <select name="kind"><option value="classify">Классификация</option><option value="extract">Извлечение суммы и валюты</option></select></label>
-<label>Стратегия <select name="strategy"><option value="adaptive">Adaptive</option><option value="fixed">Фиксированная</option></select></label>
-<fieldset><legend>Разрешённые модели</legend>{% for m,tier in models.items() %}<label><input type="checkbox" name="model" value="{{m}}" {% if loop.first %}checked{% endif %}> {{tier}} · {{m}}</label>{% endfor %}</fieldset>
-<label>Лимит расходов RouterAI для задачи, ₽ <input name="cap" value="1.00" required></label>
-<label>Максимум токенов ответа <input name="tokens" type="number" min="32" max="512" value="128" required></label>
-<label><input name="tools" type="checkbox"> Требуется function calling</label>
-<label class="wide">Текст для RouterAI <textarea name="text" maxlength="6000" required></textarea></label>
-<button>Создать задачу</button></form>
-{% if tasks %}<details><summary>Задачи клиента ({{tasks|length}})</summary>{% for job in tasks %}<p><a href="?customer={{customer|urlencode}}&amp;selected={{job.id|urlencode}}">{{job.id}}</a> · {{job.state}}</p>{% endfor %}</details>{% endif %}</section>
-
-<section id="funding"><h2>Пополнение внутреннего лимита</h2>
-{% if t and (t.state=='funding' or (t.state=='quoted' and funds)) %}{% if t.needed %}<p>Дефицит {{rub(t.needed)}} ₽.</p>{% endif %}
-<form id="offer"><label>Способ <select name="kind"><option value="payment">Платёж</option><option value="invoice">Счёт</option>{% if limits.autopay %}<option value="autopay">Сохранённый способ</option>{% endif %}</select></label><button>Подготовить предложение</button></form>
-{% elif not funds %}<p>Предложение появится при нехватке средств для выбранного маршрута.</p>{% endif %}
-{% for f in funds %}<div class="offer"><strong>{{ display(f.amount_k/100,2) }} ₽ · {{f.kind}}</strong> · {{f.state}}
-{% if f.state in ('proposed','authorized') %}<form class="authorize" data-id="{{f.id}}" data-amount="{{f.amount_k}}" data-kind="{{f.kind}}" data-version="{{f.version}}">
-<label>Адрес тестового чека <input name="email" type="email" required></label><label><input name="confirmed" type="checkbox" required> Подтверждаю эту операцию в тестовой ЮKassa</label><button>Подтвердить {{ display(f.amount_k/100,2) }} ₽</button></form>
-{% endif %}{% if f.state in ('linked','unknown','authorized') %}
-{% if f.payment_url %}<a href="{{f.payment_url}}" rel="noreferrer">Открыть платёжную ссылку</a>{% endif %}
-<button data-task-route="funding/{{f.id}}/verify">Проверить оплату и чек</button>{% endif %}</div>{% endfor %}
-<details><summary>Настройки лимитов и согласия</summary><form id="limits">
-{% for n,label in [('threshold_k','Целевой порог остатка после задачи'),('single_k','Максимум одной операции'),('total_k','Совокупный предел')] %}
-<label>{{label}}, коп. <input name="{{n}}" type="number" min="0" max="100000000" value="{{limits[n]}}" required></label>{% endfor %}
-<label><input name="autopay" type="checkbox" {% if limits.autopay %}checked{% endif %}> Разрешить предложение автоплатежа</label>
-<label>Платёж с действующим мандатом <input name="source" value="{{limits.mandate_payment or ''}}"></label>
-<button>Сохранить настройки</button></form></details></section>
-{% endif %}
-<section><h2>Экономический результат</h2><p>Проект · подтверждено {{total.exact}} ₽ · зарезервировано {{rub(total.held)}} ₽ · из них с неподтверждённым исходом {{rub(total.unknown)}} ₽ · предел {{rub(total.limit)}} ₽.</p>{% if total.missing_history %}<p>Для {{total.missing_history}} исторических списаний доступна только учётная сумма. Нужна сверка истории.</p>{% endif %}
-{% if w %}<p>Моделирование на тестовых поступлениях клиента · доход {{rub(w.revenue)}} ₽ · реальная себестоимость {{w.cost}} ₽ · маржа {{w.margin}} ₽ · маржинальность {{display(w.margin_pct,2) ~ ' %' if w.margin_pct is not none else '—'}}.</p>{% endif %}</section>
-{% if prices.catalog %}<details><summary>Актуальные тарифы и возможности RouterAI</summary>{% for r in prices.catalog %}<p>{{r.model}} · {{r.tier}} · {{r.context}} токенов · tools {{r.tools}} · вход {{r.prompt}}, выход {{r.completion}} ₽/токен</p>{% endfor %}<p>Категории задают политику маршрутизации. Качество моделей требует отдельного бенчмарка.</p></details>{% endif %}
-</main></body></html>
+{% extends "base.html" %}{% set title = "Экономика AI" %}{% set section = "economics" %}{% set subtitle = "Деньги на вычисления, выбор модели и стоимость каждого результата." %}
+{% block main_attrs %}data-customer="{{ customer }}" data-task="{{ t.id if t else '' }}"{% endblock %}
+{% block action %}
+  {% if w %}<a class="button" href="#new">Новая AI-задача</a>{% endif %}
+{% endblock %}
+{% block scripts %}<script defer src="/static/economics.js"></script>{% endblock %}
+{% block content %}
+  <p id="notice" role="status" aria-live="polite"></p>
+  {% if missing_customer %}
+    <p role="status">Клиента нет в закреплённом реестре лимитов. Выберите клиента из списка.</p>
+  {% endif %}
+  <div class="balances">
+    <section>
+      <h2 class="eyebrow">Доступный внутренний лимит</h2>
+      <strong class="balance" id="available">{{ from_nanos(w.available,2) if w else '—' }} ₽</strong>
+      {% if customers %}
+        <form method="get" class="switcher">
+          <label>
+            Клиент
+            <select name="customer">
+              {% if missing_customer %}<option selected disabled>Выберите клиента</option>{% endif %}
+              {% for id in customers %}
+                <option {% if id==customer %}selected{% endif %}>{{ id }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button>Открыть</button>
+        </form>
+      {% endif %}
+      {% if w %}
+        <p>Оплачено {{ from_kopecks(w.paid_k) }} ₽ · возвраты {{ from_kopecks(w.refund_k) }} ₽</p>
+        <progress aria-label="Доступная часть оплаченного лимита"
+                  max="{{ [1,w.paid_k*10000000]|max }}"
+                  value="{{ [0,w.available]|max }}"></progress>
+        <p>Обязательства {{ rub(w.liability) }} ₽ · резерв клиента {{ rub(w.held) }} ₽</p>
+        <a class="button" href="#funding">Пополнить внутренний лимит</a>
+      {% endif %}
+    </section>
+    <section>
+      <h2>Баланс провайдера</h2>
+      <strong class="balance">{{ display(prices.balance,2) if prices.balance is defined else '—' }} ₽</strong>
+      <p>
+        RouterAI · отдельный счёт
+        {% if prices.when %}· {{ prices.when }}{% endif %}
+      </p>
+      <button data-route="refresh">Обновить баланс и каталог</button>
+      <button data-route="provider-link">Ссылка RouterAI</button>
+      <p id="provider-link"></p>
+    </section>
+  </div>
+  {% if t %}
+    <section class="surface task-panel">
+      <div class="task-layout">
+        <div>
+          <h2>Текущая задача</h2>
+          <p class="task-text">{{ spec.text }}</p>
+          <small><span class="status">{{ state_name(t.state) }}</span> · наценка {{ spec.get('markup_pct', 20) }}%</small>
+        </div>
+        <div>
+          <h3>{{'Adaptive' if spec.strategy=='adaptive' else 'Фиксированная'}}</h3>
+          <p>
+            {% for r in quote %}
+              {{' → ' if not loop.first}}{{ r.tier }}
+            {% else %}
+              Ожидает оценки
+            {% endfor %}
+          </p>
+          {% if quote %}
+            <details>
+              <summary>Обоснование маршрута</summary>
+              {% for r in quote %}<p>{{ r.model }} · {{ r.reason }}</p>{% endfor %}
+            </details>
+          {% endif %}
+        </div>
+        <div>
+          <small class="eyebrow">Оценка / предел цены</small>
+          <p class="task-price">{{ rub(quote[0].estimate) ~ ' / ' ~ rub(quote[0].charge_cap) ~ ' ₽' if quote else '—' }}</p>
+        </div>
+      </div>
+      {% if t.state in ('ready','quoted','funding','escalate') %}<button data-task-route="quote">Оценить</button>{% endif %}
+      {% if t.state=='quoted' %}
+        <button class="primary"
+                data-task-route="run"
+                {% if not can_generate %}disabled aria-describedby="paid-gate"{% endif %}>
+          Выполнить в пределах лимита
+        </button>
+        {% if not can_generate %}
+          <small class="inline-note" id="paid-gate">Платный запуск отключён в конфигурации.</small>
+        {% endif %}
+      {% endif %}
+      {% if t.state in ('metadata','unknown','sending') %}
+        <button data-task-route="recheck">Сверить стоимость</button>
+      {% endif %}
+    </section>
+  {% endif %}
+  <section id="calls" class="spaced">
+    <h2>Реестр вычислений</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Модель</th>
+            <th>Задача</th>
+            <th>Запуск</th>
+            <th>Стоимость, ₽</th>
+            <th>Результат</th>
+            <th>Задержка</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in calls %}
+            <tr>
+              <td>{{ c.model }}</td>
+              <td>
+                {% if c.task %}
+                  <a href="?customer={{ customer|urlencode }}&amp;selected={{ c.task|urlencode }}">{{ c.task|truncate(19,true) }}</a>
+                {% else %}
+                  AI Investigator
+                {% endif %}
+              </td>
+              <td>{{ c.id[:8] }} · {{ c.ordinal }}</td>
+              <td>{{ c.exact_rub if c.exact_rub is not none else 'Ожидает сверки' }}</td>
+              <td>
+                <details>
+                  <summary>
+                    {{ c.state }}
+                    {% if c.valid is not none %}· {{'PASS' if c.valid else 'FAIL'}}{% endif %}
+                  </summary>
+                  {% if c.stage=="lp04" %}
+                    {{ c.result or '—' }}
+                  {% else %}
+                    <a href="/journal">Журнал расследований</a>
+                  {% endif %}
+                  · {{ c.input_tokens or 0 }} / {{ c.output_tokens or 0 }} токенов · резерв RouterAI {{ rub(c.estimate) }} ₽ · начислено за услугу {{ rub(c.client_charge) }} ₽
+                </details>
+              </td>
+              <td>{{ c.elapsed_ms if c.elapsed_ms is not none else '—' }} мс</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6">У клиента пока нет генераций.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if w %}
+    <section id="new">
+      <h2>Новая задача</h2>
+      <form id="create" data-key="{{ request_key }}">
+        <label>
+          Тип
+          <select name="kind">
+            <option value="classify">Классификация</option>
+            <option value="extract">Извлечение суммы и валюты</option>
+          </select>
+        </label>
+        <label>
+          Стратегия
+          <select name="strategy">
+            <option value="adaptive">Adaptive</option>
+            <option value="fixed">Фиксированная</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Разрешённые модели</legend>
+          {% for m,tier in models.items() %}
+            <label>
+              <input type="checkbox"
+                     name="model"
+                     value="{{ m }}"
+                     {% if loop.first %}checked{% endif %}>
+              {{ tier }} · {{ m }}
+            </label>
+          {% endfor %}
+        </fieldset>
+        <label>
+          Лимит расходов RouterAI для задачи, ₽
+          <input name="cap" value="1.00" required>
+        </label>
+        <label>
+          Наценка для этой задачи, %
+          <input name="markup"
+                 type="number"
+                 min="0"
+                 max="100"
+                 step="1"
+                 value="20"
+                 required>
+        </label>
+        <label>
+          Максимум токенов ответа
+          <input name="tokens" type="number" min="32" max="512" value="128" required>
+        </label>
+        <label>
+          <input name="tools" type="checkbox">
+          Требуется function calling
+        </label>
+        <label class="wide">
+          Текст для RouterAI <textarea name="text" maxlength="6000" required></textarea>
+        </label>
+        <button>Создать задачу</button>
+      </form>
+      {% if tasks %}
+        <details>
+          <summary>Задачи клиента ({{ tasks|length }})</summary>
+          {% for job in tasks %}
+            <p>
+              <a href="?customer={{ customer|urlencode }}&amp;selected={{ job.id|urlencode }}">{{ job.id }}</a> · {{ job.state }}
+            </p>
+          {% endfor %}
+        </details>
+      {% endif %}
+    </section>
+    <section id="funding">
+      <h2>Пополнение внутреннего лимита</h2>
+      {% if t and (t.state=='funding' or (t.state=='quoted' and funds)) %}
+        {% if t.needed %}<p>Дефицит {{ rub(t.needed) }} ₽.</p>{% endif %}
+        <form id="offer">
+          <label>
+            Способ
+            <select name="kind">
+              <option value="payment">Платёж</option>
+              <option value="invoice">Счёт</option>
+              {% if limits.autopay %}<option value="autopay">Сохранённый способ</option>{% endif %}
+            </select>
+          </label>
+          <button>Подготовить предложение</button>
+        </form>
+      {% elif not funds %}
+        <p>Предложение появится при нехватке средств для выбранного маршрута.</p>
+      {% endif %}
+      {% for f in funds %}
+        <div class="offer">
+          <strong>{{ from_kopecks(f.amount_k) }} ₽ · {{ f.kind }}</strong> · {{ f.state }}
+          {% if f.state in ('proposed','authorized') %}
+            <form class="authorize"
+                  data-id="{{ f.id }}"
+                  data-amount="{{ f.amount_k }}"
+                  data-kind="{{ f.kind }}"
+                  data-version="{{ f.version }}">
+              <label>
+                Адрес тестового чека
+                <input name="email" type="email" required>
+              </label>
+              <label>
+                <input name="confirmed" type="checkbox" required>
+                Подтверждаю эту операцию в тестовой ЮKassa
+              </label>
+              <button>Подтвердить {{ from_kopecks(f.amount_k) }} ₽</button>
+            </form>
+          {% endif %}
+          {% if f.state in ('linked','unknown','authorized') %}
+            {% if f.payment_url %}<a href="{{ f.payment_url }}" rel="noreferrer">Открыть платёжную ссылку</a>{% endif %}
+            <button data-task-route="funding/{{ f.id }}/verify">Проверить оплату и чек</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <details>
+        <summary>Настройки лимитов и согласия</summary>
+        <form id="limits">
+          {% for n,label in [('threshold_k','Целевой порог остатка после задачи'),('single_k','Максимум одной операции'),('total_k','Совокупный предел')] %}
+            <label>
+              {{ label }}, коп.
+              <input name="{{ n }}"
+                     type="number"
+                     min="0"
+                     max="100000000"
+                     value="{{ limits[n] }}"
+                     required>
+            </label>
+          {% endfor %}
+          <label>
+            <input name="autopay"
+                   type="checkbox"
+                   {% if limits.autopay %}checked{% endif %}>
+            Разрешить предложение автоплатежа
+          </label>
+          <label>
+            Платёж с действующим мандатом
+            <input name="source" value="{{ limits.mandate_payment or '' }}">
+          </label>
+          <button>Сохранить настройки</button>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+  <section>
+    <h2>Экономический результат</h2>
+    <p>
+      Проект · подтверждено {{ total.exact }} ₽ · зарезервировано {{ rub(total.held) }} ₽ · из них с неподтверждённым исходом {{ rub(total.unknown) }} ₽ · предел {{ rub(total.limit) }} ₽.
+    </p>
+    {% if total.missing_history %}
+      <p>Для {{ total.missing_history }} исторических списаний доступна только учётная сумма. Нужна сверка истории.</p>
+    {% endif %}
+    {% if w %}
+      <p>
+        Моделирование на тестовых поступлениях клиента · доход {{ rub(w.revenue) }} ₽ · реальная себестоимость {{ w.cost }} ₽ · маржа {{ w.margin }} ₽ · маржинальность {{ display(w.margin_pct,2) ~ ' %' if w.margin_pct is not none else '—' }}.
+      </p>
+    {% endif %}
+  </section>
+  {% if prices.catalog %}
+    <details>
+      <summary>Актуальные тарифы и возможности RouterAI</summary>
+      {% for r in prices.catalog %}
+        <p>
+          {{ r.model }} · {{ r.tier }} · {{ r.context }} токенов · tools {{ r.tools }} · вход {{ r.prompt }}, выход {{ r.completion }} ₽/токен
+        </p>
+      {% endfor %}
+      <p>Категории задают политику маршрутизации. Качество моделей требует отдельного бенчмарка.</p>
+    </details>
+  {% endif %}
+{% endblock %}
