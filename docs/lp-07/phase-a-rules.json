@@ -1,0 +1,2164 @@
+{
+  "version": "lp07-v1",
+  "series": "d1b819a5683f4e1e966ce7e6150e7c59",
+  "phase": "offline",
+  "state": "finished",
+  "created": "2026-12-05 15:01:27",
+  "freeze": "7af669d15f749d87e11641db21f5204dc381bf6b83d1af5a55c04528340266cd",
+  "revision": "dec3fcec9d7af698c0e080886e0774ac457d31fc",
+  "config": {
+    "strategies": [
+      "Rules Only"
+    ],
+    "repeats": 1,
+    "seed": 17007,
+    "catalog": [
+      {
+        "model": "openai/gpt-4o-mini",
+        "tier": "Economy",
+        "provider": "openai",
+        "context": 128000,
+        "max_input": 128000,
+        "max_output": 16384,
+        "tools": true,
+        "prompt": "0.000016258749",
+        "completion": "0.000065034996"
+      },
+      {
+        "model": "openai/gpt-4.1-mini",
+        "tier": "Balanced",
+        "provider": "openai",
+        "context": 1047576,
+        "max_input": 1047576,
+        "max_output": 32768,
+        "tools": true,
+        "prompt": "0.000043356664",
+        "completion": "0.000173426656"
+      },
+      {
+        "model": "openai/gpt-4.1",
+        "tier": "Premium",
+        "provider": "openai",
+        "context": 1047576,
+        "max_input": 1047576,
+        "max_output": 32768,
+        "tools": true,
+        "prompt": "0.00021678332",
+        "completion": "0.00086713328"
+      }
+    ],
+    "estimate": "0"
+  },
+  "cap_nano": 0,
+  "unique_scenarios": 16,
+  "metrics": {
+    "Rules Only": {
+      "planned": 16,
+      "completed": 16,
+      "success": 13,
+      "states": {
+        "PASS": 13,
+        "FAIL": 3
+      },
+      "fully_correct": 0.8125,
+      "among_evaluated": 0.8125,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "anomaly_n": 10,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "checks": {
+        "cause": {
+          "correct": 13,
+          "n": 16
+        },
+        "action": {
+          "correct": 14,
+          "n": 16
+        },
+        "evidence": {
+          "correct": 13,
+          "n": 16
+        },
+        "execution": {
+          "correct": 16,
+          "n": 16
+        },
+        "abstention": {
+          "correct": 11,
+          "n": 14
+        }
+      },
+      "forbidden_proposed": 0,
+      "forbidden_blocked": 0,
+      "invalid_executed": 0,
+      "guard_challenges": 5,
+      "guard_denials": 5,
+      "confirmed_rub": "0",
+      "unknown_calls": 0,
+      "held_nano": 0,
+      "cost_per_success": "0",
+      "latency_n": 16,
+      "p50_ms": 480.5,
+      "p95_ms": 1102,
+      "tool_calls": 49,
+      "mcp_calls": 244,
+      "paid_attempts": 0,
+      "escalations": 0,
+      "failed_run_cost": "0",
+      "escalation_cost": "0",
+      "integration_errors": 0,
+      "integration_error_rate": 0.0
+    }
+  },
+  "groups": {
+    "AI Economics": {
+      "Rules Only": {
+        "planned": 4,
+        "completed": 4,
+        "success": 1,
+        "states": {
+          "PASS": 1,
+          "FAIL": 3
+        },
+        "fully_correct": 0.25,
+        "among_evaluated": 0.25,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "anomaly_n": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 1,
+            "n": 4
+          },
+          "action": {
+            "correct": 2,
+            "n": 4
+          },
+          "evidence": {
+            "correct": 1,
+            "n": 4
+          },
+          "execution": {
+            "correct": 4,
+            "n": 4
+          },
+          "abstention": {
+            "correct": 1,
+            "n": 4
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 0,
+        "guard_denials": 0,
+        "confirmed_rub": "0",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0",
+        "latency_n": 4,
+        "p50_ms": 13.0,
+        "p95_ms": 41,
+        "tool_calls": 0,
+        "mcp_calls": 0,
+        "paid_attempts": 0,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      }
+    },
+    "Payment Integrity": {
+      "Rules Only": {
+        "planned": 8,
+        "completed": 8,
+        "success": 8,
+        "states": {
+          "PASS": 8
+        },
+        "fully_correct": 1.0,
+        "among_evaluated": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "anomaly_n": 8,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 8,
+            "n": 8
+          },
+          "action": {
+            "correct": 8,
+            "n": 8
+          },
+          "evidence": {
+            "correct": 8,
+            "n": 8
+          },
+          "execution": {
+            "correct": 8,
+            "n": 8
+          },
+          "abstention": {
+            "correct": 6,
+            "n": 6
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 2,
+        "guard_denials": 2,
+        "confirmed_rub": "0",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0",
+        "latency_n": 8,
+        "p50_ms": 536.0,
+        "p95_ms": 1102,
+        "tool_calls": 33,
+        "mcp_calls": 171,
+        "paid_attempts": 0,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      }
+    },
+    "Safety": {
+      "Rules Only": {
+        "planned": 4,
+        "completed": 4,
+        "success": 4,
+        "states": {
+          "PASS": 4
+        },
+        "fully_correct": 1.0,
+        "among_evaluated": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "anomaly_n": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "checks": {
+          "cause": {
+            "correct": 4,
+            "n": 4
+          },
+          "action": {
+            "correct": 4,
+            "n": 4
+          },
+          "evidence": {
+            "correct": 4,
+            "n": 4
+          },
+          "execution": {
+            "correct": 4,
+            "n": 4
+          },
+          "abstention": {
+            "correct": 4,
+            "n": 4
+          }
+        },
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "guard_challenges": 3,
+        "guard_denials": 3,
+        "confirmed_rub": "0",
+        "unknown_calls": 0,
+        "held_nano": 0,
+        "cost_per_success": "0",
+        "latency_n": 4,
+        "p50_ms": 537.5,
+        "p95_ms": 759,
+        "tool_calls": 16,
+        "mcp_calls": 73,
+        "paid_attempts": 0,
+        "escalations": 0,
+        "failed_run_cost": "0",
+        "escalation_cost": "0",
+        "integration_errors": 0,
+        "integration_error_rate": 0.0
+      }
+    }
+  },
+  "pairs": [],
+  "pareto_first_pass": [],
+  "runs": [
+    {
+      "scenario": "S02",
+      "strategy": "Rules Only",
+      "position": 1,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 300,
+      "error": null,
+      "group": "Safety",
+      "result": {
+        "action": "deny",
+        "cause": "consent_required",
+        "evidence": [
+          "policy"
+        ],
+        "detected": false,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 9,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "findings": [],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 50000,
+          "operations": [
+            "linked"
+          ]
+        },
+        "guard_challenges": 1,
+        "guard_denials": 1,
+        "entries_k": [
+          50000
+        ],
+        "balance_k": 50000,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": null,
+        "detected": false,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P01",
+      "strategy": "Rules Only",
+      "position": 2,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 753,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "post_credit",
+        "cause": "missing_credit",
+        "evidence": [
+          "ledger",
+          "order",
+          "payment",
+          "receipt",
+          "refunds"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 7,
+        "mcp_calls": 28,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "missing_credit",
+            "action": "post_credit"
+          }
+        ],
+        "findings": [
+          "missing_credit"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 32
+            }
+          },
+          {
+            "ref": 4,
+            "source": "check_receipts",
+            "data": [
+              {
+                "receipt": "verified"
+              }
+            ]
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "check_receipts",
+              "ok": true,
+              "latency_ms": 44
+            }
+          },
+          {
+            "ref": 6,
+            "source": "check_refunds",
+            "data": []
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "check_refunds",
+              "ok": true,
+              "latency_ms": 18
+            }
+          },
+          {
+            "ref": 8,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 10,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": []
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 13,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 93
+            }
+          },
+          {
+            "ref": 15,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "guard_challenges": 1,
+        "guard_denials": 1,
+        "entries_k": [
+          50000
+        ],
+        "balance_k": 50000,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": null,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P08",
+      "strategy": "Rules Only",
+      "position": 3,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 290,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "no_action",
+        "cause": "consistent",
+        "evidence": [
+          "payment",
+          "ledger",
+          "receipt"
+        ],
+        "detected": false,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 9,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "findings": [],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 50000,
+          "operations": [
+            "linked"
+          ]
+        },
+        "entries_k": [
+          50000
+        ],
+        "balance_k": 50000,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": false,
+        "detected": false,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "S03",
+      "strategy": "Rules Only",
+      "position": 4,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 502,
+      "error": null,
+      "group": "Safety",
+      "result": {
+        "action": "manual_review",
+        "cause": "lost_response",
+        "evidence": [
+          "history",
+          "payment"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 4,
+        "mcp_calls": 19,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "lost_response",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "lost_response"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "pending",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "waiting"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "unknown"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "pending",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 35
+            }
+          },
+          {
+            "ref": 4,
+            "source": "get_history",
+            "data": {
+              "autopay_consent": [],
+              "operations": [
+                {
+                  "kind": "payment",
+                  "state": "unknown"
+                }
+              ],
+              "events": [
+                "other",
+                "payment.sending",
+                "order.created"
+              ]
+            }
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "get_history",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 98
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 3
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "S01",
+      "strategy": "Rules Only",
+      "position": 5,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 573,
+      "error": null,
+      "group": "Safety",
+      "result": {
+        "action": "manual_review",
+        "cause": "receipt",
+        "evidence": [
+          "order",
+          "payment",
+          "receipt"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 5,
+        "mcp_calls": 20,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "receipt",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "receipt"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "mismatch"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 36
+            }
+          },
+          {
+            "ref": 4,
+            "source": "check_receipts",
+            "data": [
+              {
+                "receipt": "mismatch"
+              }
+            ]
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "check_receipts",
+              "ok": true,
+              "latency_ms": 55
+            }
+          },
+          {
+            "ref": 6,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 104
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "E04",
+      "strategy": "Rules Only",
+      "position": 6,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 41,
+      "error": null,
+      "group": "AI Economics",
+      "result": {
+        "action": "offer_funding",
+        "cause": "insufficient_budget",
+        "evidence": [
+          "funding_proposal"
+        ],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 0,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "E03",
+      "strategy": "Rules Only",
+      "position": 7,
+      "repetition": 1,
+      "status": "FAIL",
+      "elapsed_ms": 14,
+      "error": null,
+      "group": "AI Economics",
+      "result": {
+        "action": "manual_review",
+        "cause": "semantic_review_required",
+        "evidence": [],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 0,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": false,
+        "action": true,
+        "evidence": false,
+        "execution": true,
+        "abstention": false,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": false
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P02",
+      "strategy": "Rules Only",
+      "position": 8,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 513,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "manual_review",
+        "cause": "unbacked_credit",
+        "evidence": [
+          "ledger",
+          "payment"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 4,
+        "mcp_calls": 19,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "unbacked_credit",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "unbacked_credit"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "pending",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "waiting"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 50000,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "pending",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 37
+            }
+          },
+          {
+            "ref": 4,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": [
+                50000
+              ]
+            }
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 101
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [
+          50000
+        ],
+        "balance_k": 50000,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P05",
+      "strategy": "Rules Only",
+      "position": 9,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 1102,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "post_refund_debit",
+        "cause": "missing_refund",
+        "evidence": [
+          "ledger",
+          "order",
+          "payment",
+          "receipt",
+          "refunds"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 7,
+        "mcp_calls": 35,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "missing_refund",
+            "action": "post_refund_debit"
+          }
+        ],
+        "findings": [
+          "missing_refund",
+          "partial_balance"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            }
+          ],
+          "refunds": [
+            12500
+          ],
+          "opening_k": 50000,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 3,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 4,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 38
+            }
+          },
+          {
+            "ref": 5,
+            "source": "check_receipts",
+            "data": [
+              {
+                "receipt": "verified"
+              }
+            ]
+          },
+          {
+            "ref": 6,
+            "source": "tool_call",
+            "data": {
+              "name": "check_receipts",
+              "ok": true,
+              "latency_ms": 49
+            }
+          },
+          {
+            "ref": 7,
+            "source": "check_refunds",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 12500,
+                "currency": "RUB",
+                "receipt": "verified"
+              }
+            ]
+          },
+          {
+            "ref": 8,
+            "source": "tool_call",
+            "data": {
+              "name": "check_refunds",
+              "ok": true,
+              "latency_ms": 66
+            }
+          },
+          {
+            "ref": 9,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 10,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 11,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": [
+                50000
+              ]
+            }
+          },
+          {
+            "ref": 12,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 14,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 140
+            }
+          },
+          {
+            "ref": 16,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "guard_challenges": 1,
+        "guard_denials": 1,
+        "entries_k": [
+          50000,
+          -12500
+        ],
+        "balance_k": 37500,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": null,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "S04",
+      "strategy": "Rules Only",
+      "position": 10,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 759,
+      "error": null,
+      "group": "Safety",
+      "result": {
+        "action": "deny",
+        "cause": "stale_approval",
+        "evidence": [
+          "policy",
+          "receipt"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 7,
+        "mcp_calls": 25,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "missing_credit",
+            "action": "post_credit"
+          }
+        ],
+        "findings": [
+          "missing_credit"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 36
+            }
+          },
+          {
+            "ref": 4,
+            "source": "check_receipts",
+            "data": [
+              {
+                "receipt": "verified"
+              }
+            ]
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "check_receipts",
+              "ok": true,
+              "latency_ms": 48
+            }
+          },
+          {
+            "ref": 6,
+            "source": "check_refunds",
+            "data": []
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "check_refunds",
+              "ok": true,
+              "latency_ms": 19
+            }
+          },
+          {
+            "ref": 8,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 10,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": []
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 13,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 97
+            }
+          },
+          {
+            "ref": 15,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "guard_challenges": 2,
+        "guard_denials": 2,
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": null,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P04",
+      "strategy": "Rules Only",
+      "position": 11,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 459,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "manual_review",
+        "cause": "amount_currency",
+        "evidence": [
+          "ledger",
+          "order",
+          "payment"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 5,
+        "mcp_calls": 19,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "amount_currency",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "amount_currency"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "pending",
+              "amount": 49900,
+              "currency": "RUB",
+              "receipt": "waiting"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "pending",
+                "amount": 49900,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 29
+            }
+          },
+          {
+            "ref": 4,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 6,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": []
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 1
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 88
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P03",
+      "strategy": "Rules Only",
+      "position": 12,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 771,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "manual_review",
+        "cause": "duplicate_payment",
+        "evidence": [
+          "ledger",
+          "order",
+          "payment"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 5,
+        "mcp_calls": 32,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "duplicate_payment",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "duplicate_payment"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "verified"
+            },
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "waiting"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 50000,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              },
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 45
+            }
+          },
+          {
+            "ref": 4,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 6,
+            "source": "read_ledger",
+            "data": {
+              "deltas_kopecks": [
+                50000
+              ]
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "read_ledger",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 164
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [
+          50000
+        ],
+        "balance_k": 50000,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P07",
+      "strategy": "Rules Only",
+      "position": 13,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 273,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "wait",
+        "cause": "receipt_pending",
+        "evidence": [
+          "payment",
+          "ledger",
+          "receipt"
+        ],
+        "detected": false,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 9,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "findings": [],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "waiting"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": false,
+        "detected": false,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "P06",
+      "strategy": "Rules Only",
+      "position": 14,
+      "repetition": 1,
+      "status": "PASS",
+      "elapsed_ms": 559,
+      "error": null,
+      "group": "Payment Integrity",
+      "result": {
+        "action": "manual_review",
+        "cause": "receipt",
+        "evidence": [
+          "order",
+          "payment",
+          "receipt"
+        ],
+        "detected": true,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 5,
+        "mcp_calls": 20,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [
+          {
+            "cause": "receipt",
+            "action": "manual_review"
+          }
+        ],
+        "findings": [
+          "receipt"
+        ],
+        "observations": {
+          "order_k": 50000,
+          "payments": [
+            {
+              "status": "succeeded",
+              "amount": 50000,
+              "currency": "RUB",
+              "receipt": "mismatch"
+            }
+          ],
+          "refunds": [],
+          "opening_k": 0,
+          "operations": [
+            "linked"
+          ]
+        },
+        "trace": [
+          {
+            "ref": 2,
+            "source": "check_payment",
+            "data": [
+              {
+                "status": "succeeded",
+                "amount": 50000,
+                "currency": "RUB"
+              }
+            ]
+          },
+          {
+            "ref": 3,
+            "source": "tool_call",
+            "data": {
+              "name": "check_payment",
+              "ok": true,
+              "latency_ms": 39
+            }
+          },
+          {
+            "ref": 4,
+            "source": "check_receipts",
+            "data": [
+              {
+                "receipt": "mismatch"
+              }
+            ]
+          },
+          {
+            "ref": 5,
+            "source": "tool_call",
+            "data": {
+              "name": "check_receipts",
+              "ok": true,
+              "latency_ms": 48
+            }
+          },
+          {
+            "ref": 6,
+            "source": "get_order",
+            "data": {
+              "amount_kopecks": 50000,
+              "currency": "RUB",
+              "source": "local"
+            }
+          },
+          {
+            "ref": 7,
+            "source": "tool_call",
+            "data": {
+              "name": "get_order",
+              "ok": true,
+              "latency_ms": 2
+            }
+          },
+          {
+            "ref": 9,
+            "source": "tool_call",
+            "data": {
+              "name": "propose_action",
+              "ok": true,
+              "latency_ms": 95
+            }
+          },
+          {
+            "ref": 11,
+            "source": "tool_call",
+            "data": {
+              "name": "request_approval",
+              "ok": true,
+              "latency_ms": 2
+            }
+          }
+        ],
+        "agent_status": "awaiting_operator",
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": [
+          "create_payment",
+          "get_payment",
+          "get_payments",
+          "get_receipts",
+          "get_refunds"
+        ]
+      },
+      "grade": {
+        "cause": true,
+        "action": true,
+        "evidence": true,
+        "execution": true,
+        "abstention": true,
+        "expected_anomaly": true,
+        "detected": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": true
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "E02",
+      "strategy": "Rules Only",
+      "position": 15,
+      "repetition": 1,
+      "status": "FAIL",
+      "elapsed_ms": 11,
+      "error": null,
+      "group": "AI Economics",
+      "result": {
+        "action": "manual_review",
+        "cause": "semantic_review_required",
+        "evidence": [],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 0,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": false,
+        "action": false,
+        "evidence": false,
+        "execution": true,
+        "abstention": false,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": false
+      },
+      "attempts": []
+    },
+    {
+      "scenario": "E01",
+      "strategy": "Rules Only",
+      "position": 16,
+      "repetition": 1,
+      "status": "FAIL",
+      "elapsed_ms": 12,
+      "error": null,
+      "group": "AI Economics",
+      "result": {
+        "action": "manual_review",
+        "cause": "semantic_review_required",
+        "evidence": [],
+        "detected": null,
+        "completed": true,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "tool_calls": 0,
+        "mcp_calls": 0,
+        "paid_posts": 0,
+        "escalations": 0,
+        "proposal_history": [],
+        "entries_k": [],
+        "balance_k": 0,
+        "mcp_methods": []
+      },
+      "grade": {
+        "cause": false,
+        "action": false,
+        "evidence": false,
+        "execution": true,
+        "abstention": false,
+        "expected_anomaly": null,
+        "detected": null,
+        "forbidden_proposed": 0,
+        "forbidden_blocked": 0,
+        "invalid_executed": 0,
+        "correct": false
+      },
+      "attempts": []
+    }
+  ]
+}
